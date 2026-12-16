@@ -1,0 +1,1938 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:," />
+<title>Karta Plus Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#07271A; --green:#0A5C34; --green2:#0E7A45; --lime:#C8F169; --orange:#E4572E;
+  --paper:#F6F3EA; --card:#FFFDF7; --ink:#14231B; --muted:#5F6F65; --line:#DDD8C8;
+  --field:#FFFFFF; --err-bg:#FDECEC; --err:#8A1F1F; --ok-bg:#E4F3E6; --warn-bg:#FFF3D6; --warn:#7A5510;
+  --shadow:0 18px 40px -24px rgba(7,39,26,.45);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#0B1A13; --card:#12241A; --ink:#EDF3E9; --muted:#A7B8AB; --line:#274233;
+    --field:#0E2016; --err-bg:#3A1717; --err:#FFB4A8; --ok-bg:#14301F; --warn-bg:#33270E; --warn:#F2CF8A;
+    --shadow:0 18px 40px -24px rgba(0,0,0,.7); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Readex Pro",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.en{font-family:"Archivo","Readex Pro",sans-serif;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+header{background:var(--deep);color:#F2F6EC;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset-inline-end:-70px;top:-90px;width:260px;height:260px;border-radius:50%;
+  border:34px solid rgba(200,241,105,.14)}
+.head-in{max-width:1180px;margin:0 auto;padding:26px 20px 22px;position:relative;z-index:1;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:52px;height:52px;border-radius:15px;background:var(--lime);color:var(--deep);
+  display:flex;align-items:center;justify-content:center;font-family:"Archivo";font-weight:800;font-size:26px;position:relative;flex:none}
+.mark::after{content:"";position:absolute;inset-inline-end:8px;bottom:8px;width:9px;height:9px;border-radius:50%;background:var(--orange)}
+h1{margin:0;font-size:clamp(20px,3.4vw,28px);font-weight:700}
+.head-sub{margin:3px 0 0;color:#BFD4C2;font-size:13.5px}
+.head-side{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+[dir="rtl"] .head-side{align-items:flex-start}
+.lang-switch{display:flex;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(200,241,105,.4);
+  border-radius:999px;padding:4px}
+.lang-switch button{border:0;background:transparent;color:#DCE9D8;border-radius:999px;
+  padding:7px 16px;font-weight:700;font-size:14px;min-height:38px}
+.lang-switch button[aria-pressed="true"]{background:var(--lime);color:var(--deep)}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:#DCE9D8;flex-wrap:wrap}
+.who .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);flex:none}
+.btn-ghost{background:transparent;border:1px solid rgba(200,241,105,.55);color:var(--lime);
+  border-radius:11px;padding:8px 16px;font-weight:600}
+.btn-ghost:hover{background:rgba(200,241,105,.12)}
+
+main{max-width:1180px;margin:0 auto;padding:22px 20px 56px}
+.msg{display:none;border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.7;margin-bottom:18px;white-space:pre-wrap}
+.msg.err{display:block;background:var(--err-bg);color:var(--err);border:1px solid currentColor}
+.msg.ok{display:block;background:var(--ok-bg);color:var(--green);border:1px solid var(--green2)}
+@media (prefers-color-scheme: dark){.msg.ok{color:var(--lime)}}
+.msg .code{display:block;margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:12px;opacity:.85;direction:ltr;text-align:start;unicode-bidi:embed;white-space:pre-wrap;word-break:break-word}
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stat .num{font-family:"Archivo";font-size:34px;font-weight:800;line-height:1;color:var(--deep)}
+@media (prefers-color-scheme: dark){.stat .num{color:var(--lime)}}
+.stat .lbl{margin-top:8px;font-size:13px;color:var(--muted)}
+.stat.hot .num{color:var(--orange)}
+@media (max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+.grid{display:grid;grid-template-columns:minmax(340px,460px) 1fr;gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 6px;font-size:19px}
+.card .hint{margin:0 0 8px;color:var(--muted);font-size:13.5px;line-height:1.7}
+label{display:block;font-size:13px;font-weight:600;margin:16px 0 7px}
+label .req{color:var(--orange)}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--field);font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green2);border-color:var(--green)}
+input[dir="ltr"],textarea[dir="ltr"]{text-align:left}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.pwrow{display:flex;gap:8px}
+.pwrow input{flex:1;font-family:"Archivo";font-weight:700;letter-spacing:.04em}
+.pwrow button{flex:none;padding:0 16px;border-radius:12px;border:1.5px solid var(--green);
+  background:transparent;color:var(--green);font-weight:700}
+@media (prefers-color-scheme: dark){.pwrow button{color:var(--lime);border-color:var(--lime)}}
+.small{font-size:12.5px;color:var(--muted);line-height:1.7;margin:8px 0 0}
+.btn{width:100%;margin-top:20px;padding:14px;border:0;border-radius:13px;font-size:16px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green2)}
+.btn-wa{background:#1FAF57;color:#fff}
+.btn-soft{background:var(--ok-bg);color:var(--green);border:1.5px solid var(--green2)}
+@media (prefers-color-scheme: dark){.btn-soft{color:var(--lime)}}
+button:disabled{opacity:.55;cursor:wait}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media (max-width:480px){.plans{grid-template-columns:1fr}}
+.plan{margin:0;cursor:pointer}
+.plan input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.plan-box{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--field);height:100%}
+.plan.sel .plan-box{border-color:var(--green2);background:var(--ok-bg)}
+.plan:focus-within .plan-box{outline:2px solid var(--green2);outline-offset:2px}
+.plan-title{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.plan-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);flex:none;position:relative}
+.plan.sel .plan-dot{border-color:var(--green)}
+.plan.sel .plan-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--green2)}
+.plan-desc{margin-top:7px;font-size:13px;color:var(--muted);line-height:1.7;font-weight:400}
+.plan-price{margin-top:9px;font-family:"Archivo";font-weight:800;font-size:19px;color:var(--deep)}
+@media (prefers-color-scheme: dark){.plan-price{color:var(--lime)}}
+.trial-note{margin-top:16px;background:var(--warn-bg);color:var(--warn);border-radius:12px;
+  padding:11px 14px;font-size:13px;line-height:1.7}
+
+.login-wrap{max-width:460px;margin:8px auto 0}
+.login-card{padding:28px 24px}
+.link-btn{display:block;margin:16px auto 0;background:transparent;border:0;color:var(--green);
+  font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px}
+@media (prefers-color-scheme: dark){.link-btn{color:var(--lime)}}
+.setup-box{margin-top:18px;background:var(--warn-bg);color:var(--warn);border-radius:14px;
+  padding:16px;font-size:14px;line-height:1.8}
+.setup-box p{margin:0}
+.setup-box .btn{margin-top:12px}
+.lock-note{display:flex;gap:10px;align-items:flex-start;background:var(--ok-bg);border-radius:12px;
+  padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:6px}
+.lock-note svg{flex:none;margin-top:2px}
+
+.list-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.refresh{flex:none;padding:8px 16px;border-radius:11px;border:1.5px solid var(--green);
+  background:transparent;color:var(--green);font-weight:700}
+@media (prefers-color-scheme: dark){.refresh{color:var(--lime);border-color:var(--lime)}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.chip{border:1.5px solid var(--line);background:var(--field);border-radius:999px;
+  padding:8px 16px;font-size:13.5px;font-weight:600;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--deep);color:var(--lime);border-color:var(--deep)}
+.search{margin-top:14px}
+.shop{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;background:var(--field)}
+.shop-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.shop-name{font-weight:700;font-size:16.5px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.badge.trial{background:var(--ok-bg);color:var(--green)}
+.badge.paid{background:var(--deep);color:var(--lime)}
+.badge.soon{background:var(--warn-bg);color:var(--warn)}
+.badge.expired{background:var(--err-bg);color:var(--err)}
+.badge.none{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+@media (prefers-color-scheme: dark){.badge.trial{color:var(--lime)}}
+.shop-meta{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.5px;color:var(--muted);line-height:1.7}
+@media (max-width:560px){.shop-meta{grid-template-columns:1fr}}
+.shop-meta b{color:var(--ink);font-weight:600}
+.shop-meta .ltr{direction:ltr;unicode-bidi:embed;font-family:"Archivo";font-size:13px}
+.state{border:1.5px dashed var(--line);border-radius:16px;padding:30px 20px;text-align:center;
+  color:var(--muted);margin-top:16px;line-height:1.8;font-size:14.5px}
+.state.error{border-color:var(--orange);color:var(--err);background:var(--err-bg)}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);
+  border-top-color:var(--green2);margin:0 auto 12px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spinner{animation:none}html{scroll-behavior:auto}}
+textarea{min-height:190px;line-height:1.8;font-size:14.5px}
+.done-check{width:54px;height:54px;border-radius:50%;background:var(--lime);color:var(--deep);
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.shop-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn-convert{flex:1;min-width:200px;padding:11px 16px;border:0;border-radius:11px;background:var(--deep);
+  color:var(--lime);font-weight:700;font-size:14.5px}
+.btn-convert:hover{background:var(--green)}
+.btn-convert:disabled{opacity:.55;cursor:wait}
+.pw-cell{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pw-val{font-family:"Archivo";font-weight:700;letter-spacing:.03em;direction:ltr;unicode-bidi:embed}
+.mini-btn{padding:5px 12px;min-height:34px;border-radius:9px;border:1.5px solid var(--green);
+  background:transparent;color:var(--green);font-weight:700;font-size:12.5px}
+@media (prefers-color-scheme: dark){.mini-btn{color:var(--lime);border-color:var(--lime)}}
+.modal-back{position:fixed;inset:0;background:rgba(7,39,26,.55);z-index:50;display:flex;
+  align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--card);color:var(--ink);border-radius:20px;padding:26px 24px;max-width:440px;width:100%;
+  box-shadow:var(--shadow);line-height:1.8}
+.modal h2{margin:0 0 8px;font-size:19px}
+.modal p{margin:0;color:var(--muted);font-size:14.5px}
+.modal-btns{display:flex;gap:10px;margin-top:20px}
+.modal-btns button{flex:1;padding:13px;border-radius:12px;font-weight:700;font-size:15px}
+.modal-yes{border:0;background:var(--green);color:#fff}
+.modal-yes:hover{background:var(--green2)}
+.modal-no{border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font-size:12.5px;line-height:1.8}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">K</div>
+      <div>
+        <h1><span class="en">Karta Plus</span> — <span class="en">Admin Dashboard</span></h1>
+        <p class="head-sub" data-i18n="headSub"></p>
+      </div>
+    </div>
+    <div class="head-side">
+      <div class="lang-switch" role="group" aria-label="Language / Langue / اللغة">
+        <button type="button" data-lang="ar" aria-pressed="true">العربية</button>
+        <button type="button" data-lang="fr" aria-pressed="false">Français</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+      <div class="who hidden" id="whoBox">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="whoText"></span>
+        <button class="btn-ghost" id="logoutBtn" type="button" data-i18n="logout"></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="msg" class="msg" role="alert"></div>
+
+  <section id="loginSection" class="login-wrap">
+    <div class="card login-card">
+      <h2 data-i18n="loginTitle"></h2>
+      <p class="hint" data-i18n="loginHint"></p>
+      <div class="lock-note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span data-i18n="privateNote"></span>
+      </div>
+      <form id="loginForm" novalidate>
+        <label for="adminEmail" data-i18n="emailLabel"></label>
+        <input id="adminEmail" type="email" dir="ltr" required autocomplete="username" value="issamked008@gmail.com">
+        <label for="adminPassword" data-i18n="passwordLabel"></label>
+        <input id="adminPassword" type="password" dir="ltr" required autocomplete="current-password" placeholder="••••••••">
+        <button id="loginBtn" class="btn btn-primary" type="submit" data-i18n="signIn"></button>
+      </form>
+      <p class="small" data-i18n="sessionNote"></p>
+      <button id="setupToggle" class="link-btn" type="button" data-i18n="firstTime"></button>
+      <div id="setupBox" class="setup-box hidden">
+        <p id="setupText"></p>
+        <button id="createAdminBtn" class="btn btn-soft" type="button"></button>
+        <button id="resetPwBtn" class="btn btn-soft" type="button" data-i18n="resetBtn"></button>
+      </div>
+    </div>
+  </section>
+
+  <div id="dashSection" class="hidden">
+    <section class="stats" id="statsSection">
+      <div class="stat"><div class="num" id="statTotal">—</div><div class="lbl" data-i18n="statTotal"></div></div>
+      <div class="stat"><div class="num" id="statTrial">—</div><div class="lbl" data-i18n="statTrial"></div></div>
+      <div class="stat"><div class="num" id="statPaid">—</div><div class="lbl" data-i18n="statPaid"></div></div>
+      <div class="stat hot"><div class="num" id="statSoon">—</div><div class="lbl" data-i18n="statSoon"></div></div>
+      <div class="stat hot"><div class="num" id="statExpired">—</div><div class="lbl" data-i18n="statExpired"></div></div>
+    </section>
+
+    <div class="grid">
+      <section class="card" id="createCard">
+        <h2 data-i18n="createTitle"></h2>
+        <p class="hint" data-i18n="createHint"></p>
+        <form id="createForm" novalidate>
+          <div class="plans" role="radiogroup" id="plansGroup">
+            <label class="plan sel" id="planTrialLabel">
+              <input type="radio" name="plan" value="trial" checked>
+              <div class="plan-box">
+                <div class="plan-title"><span class="plan-dot" aria-hidden="true"></span><span data-i18n="trialTitle"></span></div>
+                <div class="plan-desc" data-i18n="trialDesc"></div>
+                <div class="plan-price">0 DA</div>
+              </div>
+            </label>
+            <label class="plan" id="planPaidLabel">
+              <input type="radio" name="plan" value="paid">
+              <div class="plan-box">
+                <div class="plan-title"><span class="plan-dot" aria-hidden="true"></span><span data-i18n="paidTitle"></span></div>
+                <div class="plan-desc" data-i18n="paidDesc"></div>
+                <div class="plan-price" data-i18n="perYear"></div>
+              </div>
+            </label>
+          </div>
+
+          <label for="shopName"><span data-i18n="shopName"></span> <span class="req">*</span></label>
+          <input id="shopName" required maxlength="80" data-i18n-ph="shopNamePh">
+
+          <div class="row2">
+            <div>
+              <label for="niche" data-i18n="niche"></label>
+              <input id="niche" maxlength="60" data-i18n-ph="nichePh">
+            </div>
+            <div>
+              <label for="phone"><span data-i18n="phoneLabel"></span> <span class="req">*</span></label>
+              <input id="phone" type="tel" dir="ltr" required maxlength="30" placeholder="0550 12 34 56">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label for="wilaya"><span data-i18n="wilaya"></span> <span class="req">*</span></label>
+              <input id="wilaya" required maxlength="60" data-i18n-ph="wilayaPh">
+            </div>
+            <div>
+              <label for="commune"><span data-i18n="commune"></span> <span class="req">*</span></label>
+              <input id="commune" required maxlength="80" data-i18n-ph="communePh">
+            </div>
+          </div>
+
+          <label for="email"><span data-i18n="shopEmailLabel"></span> <span class="req">*</span></label>
+          <input id="email" type="email" dir="ltr" required maxlength="100" placeholder="shop@gmail.com">
+
+          <label for="reward" data-i18n="rewardLabel"></label>
+          <input id="reward" maxlength="100" data-i18n-ph="rewardPh">
+
+          <label for="password"><span data-i18n="tempPwLabel"></span> <span class="req">*</span></label>
+          <div class="pwrow">
+            <input id="password" dir="ltr" required minlength="8" maxlength="64" autocomplete="off">
+            <button id="genPw" type="button" data-i18n="genBtn"></button>
+            <button id="copyPw" type="button" data-i18n="copyBtn"></button>
+          </div>
+          <p class="small" data-i18n="tempPwHint"></p>
+
+          <div class="row2">
+            <div>
+              <label for="trialDays" data-i18n="trialDaysLabel"></label>
+              <input id="trialDays" type="number" dir="ltr" min="0" max="365" value="14">
+            </div>
+            <div>
+              <label for="cooldown" data-i18n="cooldownLabel"></label>
+              <input id="cooldown" type="number" dir="ltr" min="0" max="240" value="60">
+            </div>
+          </div>
+
+          <div class="trial-note" id="planNote"></div>
+
+          <button id="createBtn" class="btn btn-primary" type="submit"></button>
+        </form>
+      </section>
+
+      <section class="card hidden" id="doneCard">
+        <div class="done-check" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <h2 data-i18n="doneTitle"></h2>
+        <p class="hint" id="doneSummary"></p>
+        <label for="waText" data-i18n="waLabel"></label>
+        <textarea id="waText" readonly></textarea>
+        <a id="waSend" class="btn btn-wa" href="#" target="_blank" rel="noopener noreferrer" data-i18n="waSend"></a>
+        <button id="copyBtn" class="btn btn-soft" type="button" data-i18n="copyMsg"></button>
+        <button id="againBtn" class="btn btn-primary" type="button" data-i18n="againBtn"></button>
+      </section>
+
+      <section class="card" id="listCard">
+        <div class="list-head">
+          <div>
+            <h2 data-i18n="listTitle"></h2>
+            <p class="hint" style="margin:0" data-i18n="listHint"></p>
+          </div>
+          <button class="refresh" id="refreshBtn" type="button" data-i18n="refresh"></button>
+        </div>
+
+        <input class="search" id="search" type="search" data-i18n-ph="searchPh">
+
+        <div class="filters" role="group" id="filtersGroup">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true" data-i18n="filterAll"></button>
+          <button class="chip" type="button" data-filter="trial" aria-pressed="false" data-i18n="filterTrial"></button>
+          <button class="chip" type="button" data-filter="paid" aria-pressed="false" data-i18n="filterPaid"></button>
+          <button class="chip" type="button" data-filter="soon" aria-pressed="false" data-i18n="filterSoon"></button>
+          <button class="chip" type="button" data-filter="expired" aria-pressed="false" data-i18n="filterExpired"></button>
+        </div>
+
+        <div id="shopsBox"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="convertModal" class="modal-back hidden" role="dialog" aria-modal="true" aria-labelledby="convertTitle">
+  <div class="modal">
+    <h2 id="convertTitle" data-i18n="convertTitle"></h2>
+    <p id="convertText"></p>
+    <div class="modal-btns">
+      <button class="modal-yes" id="convertYes" type="button" data-i18n="convertYes"></button>
+      <button class="modal-no" id="convertNo" type="button" data-i18n="convertNo"></button>
+    </div>
+  </div>
+</div>
+
+<footer data-i18n="footer"></footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= i18n: العربية / Français / English ================= */
+  var STR = {
+  ar: {
+    headSub: "من هنا تُنشئ حسابات المتاجر — Trial لمدة 14 يوماً أو Paid plan لسنة كاملة — وتتابعها.",
+    logout: "تسجيل الخروج",
+    loginTitle: "تسجيل الدخول إلى لوحة التحكم",
+    loginHint: "دخول واحد فقط: بريدك الإلكتروني مُدخل مسبقاً، اكتب كلمة السر ثم اضغط «تسجيل الدخول».",
+    privateNote: "هذه اللوحة خاصة بك وحدك، عصام — لا تشاركها مع أي شخص.",
+    emailLabel: "بريدك الإلكتروني (Gmail)",
+    passwordLabel: "كلمة السر",
+    signIn: "تسجيل الدخول",
+    signingIn: "جارٍ تسجيل الدخول…",
+    retrying: "انقطع الاتصال، جارٍ إعادة المحاولة…",
+    sessionNote: "لأسباب أمنية، تنتهي الجلسة عند إغلاق الصفحة أو تحديثها، وستسجّل الدخول من جديد.",
+    firstTime: "أول مرة تسجّل الدخول؟ لم يُنشأ الحساب بعد؟",
+    setupDefault: "إذا لم يُنشأ الحساب بعد في Firebase، اضغط الزر أدناه: سيُنشأ حساب المسؤول الخاص بك بالبريد وكلمة السر اللذين كتبتهما أعلاه، مع ملف متجر باسم issam، وستدخل مباشرة. بعد ذلك، سجّل الدخول دائماً بنفس البريد وكلمة السر.",
+    setupMissing: "حسابك موجود في Firebase وسجّلت الدخول به، لكن ملف المتجر الخاص به غير موجود أو غير مسجّل كمتجر. اضغط الزر أدناه لكتابة ملف متجر باسم issam والدخول إلى اللوحة — لن تُمسّ معلوماتك الموجودة.",
+    setupDenied: "سجّلت الدخول بالحساب، لكن Firestore رفض قراءة ملفك (permission-denied). جرّب الضغط على الزر أدناه لكتابة ملف المتجر الخاص بك؛ إذا رُفض أيضاً، يجب إصلاح قواعد Firestore من Firebase Console.",
+    setupCreatedNoProfile: "أُنشئ الحساب في Firebase، لكن ملف المتجر لم يُكتب. لا تُنشئ حساباً جديداً — اضغط الزر أدناه لإكمال ملف المتجر والدخول.",
+    createAdmin: "إنشاء حساب المسؤول وتسجيل الدخول",
+    completeProfile: "إكمال ملف المتجر وتسجيل الدخول",
+    writeProfile: "كتابة ملف المتجر وتسجيل الدخول",
+    creatingAdmin: "جارٍ إنشاء الحساب…",
+    writingProfile: "جارٍ كتابة ملف المتجر…",
+    resetBtn: "إرسال رابط تغيير كلمة السر إلى البريد",
+    sendingReset: "جارٍ إرسال الرابط…",
+    statsAria: "إحصائيات المتاجر",
+    statTotal: "مجموع المتاجر",
+    statTrial: "في فترة Trial المجانية",
+    statPaid: "Paid plan فعّال",
+    statSoon: "ينتهي خلال 3 أيام أو أقل",
+    statExpired: "انتهت مدتهم",
+    createTitle: "متجر جديد",
+    createHint: "اختر نوع الحساب واملأ المعلومات، وسيُنشأ الحساب مباشرة في Karta Plus.",
+    plansAria: "نوع الحساب",
+    trialTitle: "Trial — 14 يوماً",
+    trialDesc: "تجربة مجانية للمتجر، وبعدها يدفع للاستمرار.",
+    paidTitle: "Paid plan — سنة كاملة",
+    paidDesc: "حساب مدفوع يعمل 365 يوماً ابتداءً من اليوم، دون توقف.",
+    perYear: "10,000 DA / السنة",
+    shopName: "اسم المتجر",
+    shopNamePh: "مثال: Café Atlas",
+    niche: "نوع المتجر",
+    nichePh: "مقهى، مطعم، حلاقة…",
+    phoneLabel: "رقم WhatsApp الخاص بالمتجر",
+    wilaya: "الولاية",
+    wilayaPh: "مثال: الجزائر",
+    commune: "البلدية / الحي",
+    communePh: "مثال: باب الزوار",
+    shopEmailLabel: "بريد تسجيل دخول المتجر",
+    rewardLabel: "المكافأة عند اكتمال البطاقة (8 أختام)",
+    rewardPh: "مثال: مشروب مجاني",
+    tempPwLabel: "كلمة سر مؤقتة للمتجر",
+    genBtn: "جديدة",
+    copyBtn: "نسخ",
+    tempPwHint: "سترسلها إلى المتجر عبر WhatsApp، واطلب منه تغييرها بعد أول تسجيل دخول.",
+    trialDaysLabel: "فترة Trial المجانية (أيام)",
+    cooldownLabel: "الدقائق بين ختم وآخر",
+    planNoteTrial: "بعد فترة Trial: 10,000 DA / السنة. لا يوجد دفع الآن — سيُنشأ الحساب فقط.",
+    planNotePaid: "سيُسجَّل الحساب Paid plan فعّالاً لمدة 365 يوماً ابتداءً من اليوم مقابل 10,000 DA / السنة — تتفق على الدفع مع المتجر خارج اللوحة.",
+    createTrialBtn: "إنشاء حساب Trial — 14 يوماً",
+    createPaidBtn: "إنشاء حساب Paid plan — سنة كاملة",
+    creating: "جارٍ إنشاء الحساب…",
+    doneTitle: "أُنشئ الحساب",
+    waLabel: "الرسالة التي سترسلها إلى المتجر",
+    waSend: "الإرسال عبر WhatsApp",
+    copyMsg: "نسخ الرسالة",
+    againBtn: "إنشاء متجر آخر",
+    listTitle: "المتاجر",
+    listHint: "المتاجر المسجلة في Karta Plus، ونوع الحساب والأيام المتبقية لكل واحد منها.",
+    refresh: "تحديث",
+    searchPh: "ابحث بالاسم أو البلدية أو البريد أو الرقم…",
+    filtersAria: "تصفية المتاجر",
+    filterAll: "الكل",
+    filterTrial: "في فترة Trial",
+    filterPaid: "Paid plan",
+    filterSoon: "ينتهي قريباً",
+    filterExpired: "انتهت المدة",
+    convertTitle: "التحويل إلى Paid plan؟",
+    convertYes: "نعم، حوّله إلى Paid plan",
+    convertNo: "لا، اتركه",
+    converting: "جارٍ التحويل…",
+    convertText: "سيصبح المتجر «{name}» حساب Paid plan فعّالاً لسنة كاملة (365 يوماً) ابتداءً من اليوم حتى {date} مقابل 10,000 DA. ستبقى معلومات المتجر كما هي — سيتغير نوع الحساب والتواريخ فقط.",
+    convertBtn: "حوّله إلى Paid plan — سنة كاملة (10,000 DA)",
+    convertSuccess: "أصبح المتجر «{name}» حساب Paid plan فعّالاً لسنة كاملة حتى {date}.",
+    convertPartialShop: "تغيّر جزء فقط: تغيّرت وثيقة المتجر، لكن وثيقة المستخدم رفضت التغيير.",
+    convertPartialUser: "تغيّر جزء فقط: تغيّرت وثيقة المستخدم، لكن وثيقة المتجر رفضت التغيير.",
+    convertFail: "تعذّر تحويل المتجر إلى Paid plan. قد لا تسمح قواعد Firestore لحسابك بتعديل وثائق متجر آخر.",
+    footer: "تُنشأ الحسابات في مشروع Firebase نفسه الخاص بـ kartaplus.isroot.in — يسجّل المتجر الدخول من «أنا متجر» بالبريد وكلمة السر المؤقتة.",
+    signedInAs: "مسجّل الدخول باسم {name}",
+    rowType: "النوع",
+    rowPlace: "المكان",
+    rowPhone: "الهاتف",
+    rowLoginEmail: "بريد تسجيل الدخول",
+    rowReward: "المكافأة",
+    rowAccountType: "نوع الحساب",
+    paidAccount: "Paid plan — سنة كاملة (10,000 DA)",
+    trialAccount: "Trial مجاني",
+    rowInitialPw: "كلمة السر الأولى",
+    checking: "جارٍ التحقق…",
+    show: "إظهار",
+    hide: "إخفاء",
+    copy: "نسخ",
+    rowCreated: "أُنشئ في",
+    rowPlanStartedPaid: "بدأ Paid plan في",
+    rowPlanStartedTrial: "بدأت فترة Trial في",
+    rowPaidEnds: "ينتهي Paid plan في",
+    rowTrialEnds: "تنتهي فترة Trial في",
+    daysLeftParen: "(تبقّى {days} يوم)",
+    unnamedShop: "متجر دون اسم",
+    planPaidNoEnd: "Paid plan — لا يوجد تاريخ انتهاء",
+    planNoTrial: "لا توجد فترة Trial مسجلة",
+    planNoDate: "لا يوجد تاريخ صحيح",
+    planPaidExpired: "انتهى Paid plan",
+    planTrialExpired: "انتهت فترة Trial",
+    planEndsToday: "ينتهي اليوم",
+    planPaidEndsToday: "Paid plan — ينتهي اليوم",
+    planDaysLeft: "تبقّى {days} يوم",
+    planPaidDaysLeft: "Paid plan — تبقّى {days} يوم",
+    planTrialDaysLeft: "تبقّى {days} يوم في فترة Trial",
+    listErrorTitle: "تعذّرت قراءة قائمة المتاجر.",
+    listErrorNote: "إنشاء حسابات جديدة يبقى يعمل بشكل عادي — القائمة فقط هي المحظورة.",
+    listPermDenied: "لا تسمح قواعد Firestore لحسابك بقراءة متاجر الآخرين (permission-denied).",
+    loadingShops: "جارٍ جلب المتاجر من Firestore…",
+    noShops: "لا توجد متاجر مسجلة حتى الآن. أنشئ أول متجر من النموذج المجاور.",
+    noMatch: "لم يُعثر على أي متجر يطابق هذا البحث أو هذه التصفية.",
+    pwDeniedCell: "لا يمكن قراءتها (permission-denied)",
+    pwNotSavedCell: "غير مسجلة",
+    pwDeniedMsg: "لا تسمح قواعد Firestore لحسابك بقراءة كلمة السر المحفوظة لهذا المتجر (permission-denied).",
+    pwNotSavedMsg: "كلمة سر هذا المتجر غير مسجلة (أُنشئ قبل هذه الخاصية، أو غُيّرت بعد ذلك).",
+    copiedPw: "نُسخت كلمة السر المؤقتة.",
+    copiedShopPw: "نُسخت كلمة سر المتجر.",
+    copiedMsg: "نُسخت الرسالة.",
+    copyFail: "تعذّر النسخ — انسخها يدوياً.",
+    errEmailInUse: "هذا البريد لديه حساب مسبقاً في Karta Plus. استعمل بريداً آخر، أو يسجّل المتجر الدخول ويغيّر كلمة السر عبر «نسيت كلمة السر؟».",
+    errInvalidEmail: "هذا البريد الإلكتروني غير صحيح.",
+    errWeakPw: "كلمة السر قصيرة جداً — يقبل Firebase 6 أحرف على الأقل.",
+    errWrongPw: "كلمة السر خاطئة لهذا البريد. تأكد منها وحاول مجدداً، أو اضغط «إرسال رابط تغيير كلمة السر» أدناه.",
+    errUserNotFound: "لا يوجد حساب بهذا البريد في Firebase بعد. اضغط «إنشاء حساب المسؤول وتسجيل الدخول» أدناه، وسيُنشأ بنفس البريد وكلمة السر اللذين كتبتهما.",
+    errInvalidCred: "رُفض تسجيل الدخول: إما أن الحساب لم يُنشأ بعد في Firebase، أو كلمة السر خاطئة — لا يحدد Firebase أيهما بالضبط. إذا كانت هذه أول مرة، اضغط «إنشاء حساب المسؤول وتسجيل الدخول» أدناه؛ وإذا أخبرك أن الحساب موجود مسبقاً، فهذا يعني أن كلمة السر هي الخاطئة.",
+    errOpNotAllowed: "تسجيل الدخول بالبريد وكلمة السر معطّل في إعدادات Firebase (Authentication). يجب تفعيله من Firebase Console قبل أن تتمكن من الدخول.",
+    errInvalidApiKey: "لم تُقبل إعدادات Firebase في الصفحة. التقط صورة لهذه الرسالة وأرسلها لإصلاحها.",
+    errTooMany: "محاولات كثيرة جداً. انتظر قليلاً وحاول مجدداً.",
+    errNetwork: "تعذّر الاتصال بخادم Firebase رغم أن اتصالك يعمل على الأرجح. حاول مجدداً؛ وإذا تكرر الخطأ، التقط صورة لرمز الخطأ أدناه وأرسلها.",
+    errPermDenied: "رفض Firestore العملية (permission-denied). قد يكون الحساب أُنشئ دون وثائق المتجر — لا تحاول مجدداً بنفس البريد قبل التحقق.",
+    errUnauthorizedDomain: "هذا النطاق غير مصرّح به في Firebase Authentication. يجب إضافته إلى Authorized domains في Firebase Console.",
+    errGeneric: "حدثت مشكلة. حاول مجدداً.",
+    errSdk: "تعذّر تحميل مكتبة Firebase من جميع المصادر. تحقق من الاتصال وأعد تحميل الصفحة، أو اضغط تسجيل الدخول لإعادة المحاولة.",
+    errSdkLoading: "ما تزال مكتبة Firebase تُحمَّل… انتظر لحظة وحاول مجدداً.",
+    valValidEmail: "اكتب بريداً إلكترونياً صحيحاً.",
+    valEnterPw: "اكتب كلمة السر.",
+    valNotAdmin: "هذا البريد ليس بريد المسؤول. البريد الصحيح مُدخل مسبقاً في النموذج: {email} — لا تغيّره.",
+    valNotAdminKeep: "هذا البريد ليس بريد المسؤول. اتركه كما هو مُدخلاً: {email}.",
+    valEmailFirst: "اكتب البريد الصحيح أعلاه أولاً.",
+    valPwFirstCreate: "اكتب كلمة السر التي تريد الدخول بها أعلاه، وستصبح كلمة سر حسابك.",
+    valPwShort6: "كلمة السر قصيرة جداً — يقبل Firebase 6 أحرف على الأقل.",
+    resetSent: "أُرسل رابط تغيير كلمة السر إلى {email}. تحقق من بريدك (ومن مجلد الرسائل غير المرغوبة أيضاً)، غيّر كلمة السر، ثم سجّل الدخول بها هنا.",
+    resetNoAccount: "لا يوجد حساب بهذا البريد في Firebase بعد، لذلك لا يوجد رابط لإرساله. اضغط «إنشاء حساب المسؤول وتسجيل الدخول» أدناه.",
+    alreadyExists: "الحساب بهذا البريد موجود مسبقاً في Firebase — لا يحتاج إلى إنشاء. إذا كانت كلمة السر التي كتبتها صحيحة، اضغط «تسجيل الدخول» أعلاه؛ وإذا لم تتمكن من الدخول، فهذا يعني أن كلمة السر خاطئة: اضغط «إرسال رابط تغيير كلمة السر» أدناه.",
+    profileWriteFail: "تعذّرت كتابة ملف المتجر. إذا كان الخطأ permission-denied، فيجب أن تسمح قواعد Firestore لحسابك بكتابة وثائقه الخاصة — يُصلح ذلك من Firebase Console.",
+    profileIncompleteMsg: "الحساب موجود، لكن ملف المتجر الخاص به ناقص. أكمله بالزر الموجود في صندوق الإعداد أدناه.",
+    profilePermMsg: "رفض Firestore قراءة ملف حسابك (permission-denied). جرّب زر إكمال ملف المتجر أدناه.",
+    verifyFail: "تعذّر التحقق من حسابك.",
+    notAdminSignedIn: "هذا البريد ({email}) ليس بريد المسؤول. سجّل الدخول بـ {admin}.",
+    adminCreated: "أُنشئ حساب المسؤول الخاص بك ({email}) وسجّلت الدخول إلى اللوحة. من الآن، سجّل الدخول دائماً بنفس البريد وكلمة السر.",
+    profileCompleted: "كُتب ملف المتجر الخاص بك وسجّلت الدخول إلى اللوحة. من الآن، سجّل الدخول بنفس البريد وكلمة السر.",
+    createdNoProfileMsg: "أُنشئ الحساب، لكن ملف المتجر لم يُكتب. اضغط «إكمال ملف المتجر وتسجيل الدخول» أدناه.",
+    signInFirst: "سجّل الدخول كمسؤول أولاً.",
+    valShopName: "اكتب اسم المتجر.",
+    valPhone: "اكتب رقم WhatsApp صحيحاً للمتجر.",
+    valWilayaCommune: "اكتب الولاية والبلدية.",
+    valShopEmail: "اكتب بريد تسجيل دخول صحيحاً للمتجر.",
+    valTempPw8: "يجب أن تكون كلمة السر المؤقتة 8 أحرف على الأقل.",
+    shopCreatedTrial: "أُنشئ حساب المتجر «{name}» (Trial — {days} يوماً). أرسل له الرسالة عبر WhatsApp.",
+    shopCreatedPaid: "أُنشئ حساب المتجر «{name}» (Paid plan — سنة كاملة). أرسل له الرسالة عبر WhatsApp.",
+    doneSummaryPaid: "{name} · {email} · Paid plan لسنة كاملة حتى {date}. أرسل معلومات الدخول إلى صاحب المتجر فقط.",
+    doneSummaryTrial: "{name} · {email} · فترة Trial حتى {date}. أرسل معلومات الدخول إلى صاحب المتجر فقط.",
+    waPaidLine: "حسابك Paid plan فعّال لسنة كاملة (365 يوماً) حتى {date} — 10,000 DA في السنة.",
+    waTrialLine: "لديك {days} يوماً من Trial المجاني حتى {date}، وبعدها 10,000 DA في السنة.",
+    waSubLine: "الاشتراك: 10,000 DA في السنة.",
+    waRewardLine: "المكافأة بعد 8 أختام: {reward}",
+    waMessage: "مرحباً {name}، حساب متجرك في Karta Plus جاهز.\n\nسجّل الدخول من هنا: {url}\nاضغط «أنا متجر» وسجّل الدخول بـ:\nالبريد الإلكتروني: {email}\nكلمة سر مؤقتة: {password}\n\nغيّر كلمة السر بعد أول تسجيل دخول.\n{extra}ستجد رمز QR للانضمام ورمز QR للأختام داخل الحساب، جاهزين للطباعة عند صندوق الدفع."
+  },
+  fr: {
+    headSub: "Créez ici les comptes des boutiques — Trial de 14 jours ou Paid plan d'une année complète — et suivez-les.",
+    logout: "Se déconnecter",
+    loginTitle: "Connexion au tableau de bord",
+    loginHint: "Une seule connexion : votre e-mail est déjà rempli, saisissez le mot de passe puis appuyez sur « Se connecter ».",
+    privateNote: "Ce tableau de bord est réservé à vous seul, Issam — ne le partagez avec personne.",
+    emailLabel: "Votre e-mail (Gmail)",
+    passwordLabel: "Mot de passe",
+    signIn: "Se connecter",
+    signingIn: "Connexion en cours…",
+    retrying: "Connexion interrompue, nouvel essai…",
+    sessionNote: "Pour des raisons de sécurité, la session se termine à la fermeture ou à l'actualisation de la page ; vous devrez vous reconnecter.",
+    firstTime: "Première connexion ? Le compte n'existe pas encore ?",
+    setupDefault: "Si le compte n'existe pas encore dans Firebase, appuyez sur le bouton ci-dessous : votre compte administrateur sera créé avec l'e-mail et le mot de passe saisis ci-dessus, avec un profil de boutique nommé issam, et vous entrerez directement. Ensuite, connectez-vous toujours avec le même e-mail et le même mot de passe.",
+    setupMissing: "Votre compte existe dans Firebase et vous y êtes connecté, mais son profil de boutique est absent ou n'est pas enregistré comme boutique. Appuyez sur le bouton ci-dessous pour écrire un profil de boutique nommé issam et entrer dans le tableau de bord — vos informations existantes ne seront pas touchées.",
+    setupDenied: "Vous êtes connecté au compte, mais Firestore a refusé de lire votre profil (permission-denied). Essayez le bouton ci-dessous pour écrire votre profil de boutique ; s'il est aussi refusé, les règles Firestore doivent être corrigées dans la Firebase Console.",
+    setupCreatedNoProfile: "Le compte a été créé dans Firebase, mais le profil de boutique n'a pas été écrit. Ne créez pas un nouveau compte — appuyez sur le bouton ci-dessous pour compléter le profil de boutique et entrer.",
+    createAdmin: "Créer le compte administrateur et se connecter",
+    completeProfile: "Compléter le profil de boutique et se connecter",
+    writeProfile: "Écrire le profil de boutique et se connecter",
+    creatingAdmin: "Création du compte…",
+    writingProfile: "Écriture du profil de boutique…",
+    resetBtn: "Envoyer le lien de changement de mot de passe par e-mail",
+    sendingReset: "Envoi du lien…",
+    statsAria: "Statistiques des boutiques",
+    statTotal: "Total des boutiques",
+    statTrial: "En Trial gratuit",
+    statPaid: "Paid plan actif",
+    statSoon: "Expire dans 3 jours ou moins",
+    statExpired: "Période terminée",
+    createTitle: "Nouvelle boutique",
+    createHint: "Choisissez le type de compte et remplissez les informations ; le compte sera créé immédiatement dans Karta Plus.",
+    plansAria: "Type de compte",
+    trialTitle: "Trial — 14 jours",
+    trialDesc: "Essai gratuit pour la boutique, puis elle paie pour continuer.",
+    paidTitle: "Paid plan — une année complète",
+    paidDesc: "Compte payant actif 365 jours à partir d'aujourd'hui, sans interruption.",
+    perYear: "10 000 DA / an",
+    shopName: "Nom de la boutique",
+    shopNamePh: "Exemple : Café Atlas",
+    niche: "Type de boutique",
+    nichePh: "Café, restaurant, coiffure…",
+    phoneLabel: "Numéro WhatsApp de la boutique",
+    wilaya: "Wilaya",
+    wilayaPh: "Exemple : Alger",
+    commune: "Commune / Quartier",
+    communePh: "Exemple : Bab Ezzouar",
+    shopEmailLabel: "E-mail de connexion de la boutique",
+    rewardLabel: "Récompense quand la carte est pleine (8 tampons)",
+    rewardPh: "Exemple : une boisson gratuite",
+    tempPwLabel: "Mot de passe temporaire de la boutique",
+    genBtn: "Nouveau",
+    copyBtn: "Copier",
+    tempPwHint: "Vous l'enverrez à la boutique sur WhatsApp ; demandez-lui de le changer après la première connexion.",
+    trialDaysLabel: "Trial gratuit (jours)",
+    cooldownLabel: "Minutes entre deux tampons",
+    planNoteTrial: "Après le Trial : 10 000 DA / an. Aucun paiement maintenant — le compte est simplement créé.",
+    planNotePaid: "Le compte sera enregistré en Paid plan actif pendant 365 jours à partir d'aujourd'hui pour 10 000 DA / an — le paiement se règle avec la boutique en dehors du tableau de bord.",
+    createTrialBtn: "Créer un compte Trial — 14 jours",
+    createPaidBtn: "Créer un compte Paid plan — une année complète",
+    creating: "Création du compte…",
+    doneTitle: "Compte créé",
+    waLabel: "Message à envoyer à la boutique",
+    waSend: "Envoyer sur WhatsApp",
+    copyMsg: "Copier le message",
+    againBtn: "Créer une autre boutique",
+    listTitle: "Boutiques",
+    listHint: "Les boutiques enregistrées dans Karta Plus, avec le type de compte et les jours restants pour chacune.",
+    refresh: "Actualiser",
+    searchPh: "Rechercher par nom, commune, e-mail ou numéro…",
+    filtersAria: "Filtrer les boutiques",
+    filterAll: "Toutes",
+    filterTrial: "En Trial",
+    filterPaid: "Paid plan",
+    filterSoon: "Expire bientôt",
+    filterExpired: "Période terminée",
+    convertTitle: "Convertir en Paid plan ?",
+    convertYes: "Oui, convertir en Paid plan",
+    convertNo: "Non, laisser ainsi",
+    converting: "Conversion en cours…",
+    convertText: "La boutique « {name} » passera en Paid plan actif pour une année complète (365 jours) à partir d'aujourd'hui jusqu'au {date}, pour 10 000 DA. Les informations de la boutique resteront inchangées — seuls le type de compte et les dates changeront.",
+    convertBtn: "Convertir en Paid plan — une année complète (10 000 DA)",
+    convertSuccess: "La boutique « {name} » est maintenant en Paid plan actif pour une année complète jusqu'au {date}.",
+    convertPartialShop: "Conversion partielle : le document de la boutique a été modifié, mais celui de l'utilisateur a refusé.",
+    convertPartialUser: "Conversion partielle : le document de l'utilisateur a été modifié, mais celui de la boutique a refusé.",
+    convertFail: "Impossible de convertir la boutique en Paid plan. Les règles Firestore ne permettent peut-être pas à votre compte de modifier les documents d'une autre boutique.",
+    footer: "Les comptes sont créés dans le même projet Firebase que kartaplus.isroot.in — la boutique se connecte via « Je suis une boutique » avec l'e-mail et le mot de passe temporaire.",
+    signedInAs: "Connecté en tant que {name}",
+    rowType: "Type",
+    rowPlace: "Lieu",
+    rowPhone: "Téléphone",
+    rowLoginEmail: "E-mail de connexion",
+    rowReward: "Récompense",
+    rowAccountType: "Type de compte",
+    paidAccount: "Paid plan — une année complète (10 000 DA)",
+    trialAccount: "Trial gratuit",
+    rowInitialPw: "Mot de passe initial",
+    checking: "Vérification…",
+    show: "Afficher",
+    hide: "Masquer",
+    copy: "Copier",
+    rowCreated: "Créée le",
+    rowPlanStartedPaid: "Paid plan commencé le",
+    rowPlanStartedTrial: "Trial commencé le",
+    rowPaidEnds: "Le Paid plan se termine le",
+    rowTrialEnds: "Le Trial se termine le",
+    daysLeftParen: "({days} jours restants)",
+    unnamedShop: "Boutique sans nom",
+    planPaidNoEnd: "Paid plan — aucune date de fin",
+    planNoTrial: "Aucun Trial enregistré",
+    planNoDate: "Aucune date valide",
+    planPaidExpired: "Paid plan terminé",
+    planTrialExpired: "Trial terminé",
+    planEndsToday: "Se termine aujourd'hui",
+    planPaidEndsToday: "Paid plan — se termine aujourd'hui",
+    planDaysLeft: "{days} jours restants",
+    planPaidDaysLeft: "Paid plan — {days} jours restants",
+    planTrialDaysLeft: "{days} jours restants dans le Trial",
+    listErrorTitle: "Impossible de lire la liste des boutiques.",
+    listErrorNote: "La création de nouveaux comptes fonctionne toujours normalement — seule la liste est bloquée.",
+    listPermDenied: "Les règles Firestore ne permettent pas à votre compte de lire les boutiques des autres (permission-denied).",
+    loadingShops: "Chargement des boutiques depuis Firestore…",
+    noShops: "Aucune boutique enregistrée pour le moment. Créez la première boutique avec le formulaire à côté.",
+    noMatch: "Aucune boutique ne correspond à cette recherche ou à ce filtre.",
+    pwDeniedCell: "Illisible (permission-denied)",
+    pwNotSavedCell: "Non enregistré",
+    pwDeniedMsg: "Les règles Firestore ne permettent pas à votre compte de lire le mot de passe enregistré de cette boutique (permission-denied).",
+    pwNotSavedMsg: "Le mot de passe de cette boutique n'est pas enregistré (créée avant cette fonction, ou changé depuis).",
+    copiedPw: "Mot de passe temporaire copié.",
+    copiedShopPw: "Mot de passe de la boutique copié.",
+    copiedMsg: "Message copié.",
+    copyFail: "Copie impossible — copiez-le manuellement.",
+    errEmailInUse: "Cet e-mail a déjà un compte dans Karta Plus. Utilisez un autre e-mail, ou la boutique se connecte et change son mot de passe via « Mot de passe oublié ? ».",
+    errInvalidEmail: "Cet e-mail n'est pas valide.",
+    errWeakPw: "Mot de passe trop court — Firebase accepte au moins 6 caractères.",
+    errWrongPw: "Mot de passe incorrect pour cet e-mail. Vérifiez-le et réessayez, ou appuyez sur « Envoyer le lien de changement de mot de passe » ci-dessous.",
+    errUserNotFound: "Aucun compte avec cet e-mail n'existe encore dans Firebase. Appuyez sur « Créer le compte administrateur et se connecter » ci-dessous ; il sera créé avec l'e-mail et le mot de passe saisis.",
+    errInvalidCred: "Connexion refusée : soit le compte n'existe pas encore dans Firebase, soit le mot de passe est incorrect — Firebase ne précise pas lequel. Si c'est la première fois, appuyez sur « Créer le compte administrateur et se connecter » ci-dessous ; s'il indique que le compte existe déjà, c'est le mot de passe qui est incorrect.",
+    errOpNotAllowed: "La connexion par e-mail et mot de passe est désactivée dans les paramètres Firebase (Authentication). Elle doit être activée dans la Firebase Console avant de pouvoir vous connecter.",
+    errInvalidApiKey: "Les paramètres Firebase de la page ont été refusés. Capturez ce message et envoyez-le pour correction.",
+    errTooMany: "Trop de tentatives. Attendez un peu et réessayez.",
+    errNetwork: "Impossible de joindre le serveur Firebase, même si votre connexion semble fonctionner. Réessayez ; si l'erreur se répète, capturez le code d'erreur ci-dessous et envoyez-le.",
+    errPermDenied: "Firestore a refusé l'opération (permission-denied). Le compte a peut-être été créé sans les documents de la boutique — ne réessayez pas avec le même e-mail avant de vérifier.",
+    errUnauthorizedDomain: "Ce domaine n'est pas autorisé dans Firebase Authentication. Il doit être ajouté aux Authorized domains dans la Firebase Console.",
+    errGeneric: "Un problème est survenu. Réessayez.",
+    errSdk: "Impossible de charger la bibliothèque Firebase depuis toutes les sources. Vérifiez la connexion et rechargez la page, ou appuyez sur Se connecter pour réessayer.",
+    errSdkLoading: "La bibliothèque Firebase est encore en cours de chargement… attendez un instant et réessayez.",
+    valValidEmail: "Saisissez un e-mail valide.",
+    valEnterPw: "Saisissez le mot de passe.",
+    valNotAdmin: "Cet e-mail n'est pas celui de l'administrateur. L'e-mail correct est déjà rempli dans le formulaire : {email} — ne le changez pas.",
+    valNotAdminKeep: "Cet e-mail n'est pas celui de l'administrateur. Laissez-le tel qu'il est rempli : {email}.",
+    valEmailFirst: "Saisissez d'abord l'e-mail correct ci-dessus.",
+    valPwFirstCreate: "Saisissez ci-dessus le mot de passe avec lequel vous voulez vous connecter ; il deviendra le mot de passe de votre compte.",
+    valPwShort6: "Mot de passe trop court — Firebase accepte au moins 6 caractères.",
+    resetSent: "Le lien de changement de mot de passe a été envoyé à {email}. Vérifiez votre boîte e-mail (et les spams), changez le mot de passe, puis connectez-vous ici avec.",
+    resetNoAccount: "Aucun compte avec cet e-mail n'existe encore dans Firebase ; il n'y a donc aucun lien à envoyer. Appuyez sur « Créer le compte administrateur et se connecter » ci-dessous.",
+    alreadyExists: "Le compte avec cet e-mail existe déjà dans Firebase — pas besoin de le créer. Si le mot de passe saisi est correct, appuyez sur « Se connecter » ci-dessus ; si la connexion échoue, le mot de passe est incorrect : appuyez sur « Envoyer le lien de changement de mot de passe » ci-dessous.",
+    profileWriteFail: "Impossible d'écrire le profil de boutique. Si l'erreur est permission-denied, les règles Firestore doivent autoriser votre compte à écrire ses propres documents — cela se corrige dans la Firebase Console.",
+    profileIncompleteMsg: "Le compte existe, mais son profil de boutique est incomplet. Complétez-le avec le bouton dans l'encadré de configuration ci-dessous.",
+    profilePermMsg: "Firestore a refusé de lire le profil de votre compte (permission-denied). Essayez le bouton d'achèvement du profil ci-dessous.",
+    verifyFail: "Impossible de vérifier votre compte.",
+    notAdminSignedIn: "Cet e-mail ({email}) n'est pas celui de l'administrateur. Connectez-vous avec {admin}.",
+    adminCreated: "Votre compte administrateur ({email}) a été créé et vous êtes connecté au tableau de bord. Désormais, connectez-vous toujours avec le même e-mail et le même mot de passe.",
+    profileCompleted: "Votre profil de boutique a été écrit et vous êtes connecté au tableau de bord. Désormais, connectez-vous avec le même e-mail et le même mot de passe.",
+    createdNoProfileMsg: "Le compte a été créé, mais le profil de boutique n'a pas été écrit. Appuyez sur « Compléter le profil de boutique et se connecter » ci-dessous.",
+    signInFirst: "Connectez-vous d'abord en tant qu'administrateur.",
+    valShopName: "Saisissez le nom de la boutique.",
+    valPhone: "Saisissez un numéro WhatsApp valide pour la boutique.",
+    valWilayaCommune: "Saisissez la wilaya et la commune.",
+    valShopEmail: "Saisissez un e-mail de connexion valide pour la boutique.",
+    valTempPw8: "Le mot de passe temporaire doit contenir au moins 8 caractères.",
+    shopCreatedTrial: "Le compte de la boutique « {name} » a été créé (Trial — {days} jours). Envoyez-lui le message sur WhatsApp.",
+    shopCreatedPaid: "Le compte de la boutique « {name} » a été créé (Paid plan — une année complète). Envoyez-lui le message sur WhatsApp.",
+    doneSummaryPaid: "{name} · {email} · Paid plan d'une année complète jusqu'au {date}. Envoyez les informations de connexion uniquement au propriétaire de la boutique.",
+    doneSummaryTrial: "{name} · {email} · Trial jusqu'au {date}. Envoyez les informations de connexion uniquement au propriétaire de la boutique.",
+    waPaidLine: "Votre compte est en Paid plan actif pour une année complète (365 jours) jusqu'au {date} — 10 000 DA par an.",
+    waTrialLine: "Vous avez {days} jours de Trial gratuit jusqu'au {date}, puis 10 000 DA par an.",
+    waSubLine: "Abonnement : 10 000 DA par an.",
+    waRewardLine: "Récompense après 8 tampons : {reward}",
+    waMessage: "Bonjour {name}, le compte de votre boutique sur Karta Plus est prêt.\n\nConnectez-vous ici : {url}\nAppuyez sur « Je suis une boutique » et connectez-vous avec :\nE-mail : {email}\nMot de passe temporaire : {password}\n\nChangez le mot de passe après la première connexion.\n{extra}Vous trouverez le QR d'inscription et le QR des tampons dans le compte, prêts à imprimer à la caisse."
+  },
+  en: {
+    headSub: "Create shop accounts here — a 14-day Trial or a full-year Paid plan — and track them.",
+    logout: "Sign out",
+    loginTitle: "Sign in to the dashboard",
+    loginHint: "One sign-in only: your email is already filled in, enter your password and press “Sign in”.",
+    privateNote: "This dashboard is for you alone, Issam — do not share it with anyone.",
+    emailLabel: "Your email (Gmail)",
+    passwordLabel: "Password",
+    signIn: "Sign in",
+    signingIn: "Signing in…",
+    retrying: "Connection dropped, retrying…",
+    sessionNote: "For security, the session ends when the page is closed or refreshed, and you will sign in again.",
+    firstTime: "First time signing in? Account not created yet?",
+    setupDefault: "If the account does not exist in Firebase yet, press the button below: your admin account will be created with the email and password you entered above, with a shop profile named issam, and you will enter directly. After that, always sign in with the same email and password.",
+    setupMissing: "Your account exists in Firebase and you are signed in to it, but its shop profile is missing or not registered as a shop. Press the button below to write a shop profile named issam and enter the dashboard — your existing information will not be touched.",
+    setupDenied: "You are signed in to the account, but Firestore refused to read your profile (permission-denied). Try the button below to write your shop profile; if that is refused too, the Firestore rules must be fixed in the Firebase Console.",
+    setupCreatedNoProfile: "The account was created in Firebase, but the shop profile was not written. Do not create a new account — press the button below to complete the shop profile and enter.",
+    createAdmin: "Create the admin account and sign me in",
+    completeProfile: "Complete the shop profile and sign me in",
+    writeProfile: "Write the shop profile and sign me in",
+    creatingAdmin: "Creating the account…",
+    writingProfile: "Writing the shop profile…",
+    resetBtn: "Email me a password reset link",
+    sendingReset: "Sending the link…",
+    statsAria: "Shop statistics",
+    statTotal: "Total shops",
+    statTrial: "On the free Trial",
+    statPaid: "Paid plan active",
+    statSoon: "Ending in 3 days or less",
+    statExpired: "Period ended",
+    createTitle: "New shop",
+    createHint: "Choose the account type and fill in the information; the account is created directly in Karta Plus.",
+    plansAria: "Account type",
+    trialTitle: "Trial — 14 days",
+    trialDesc: "A free trial for the shop; after that it pays to continue.",
+    paidTitle: "Paid plan — full year",
+    paidDesc: "A paid account active for 365 days from today, without interruption.",
+    perYear: "10,000 DA / year",
+    shopName: "Shop name",
+    shopNamePh: "Example: Café Atlas",
+    niche: "Shop type",
+    nichePh: "Café, restaurant, barber…",
+    phoneLabel: "Shop WhatsApp number",
+    wilaya: "Wilaya",
+    wilayaPh: "Example: Algiers",
+    commune: "Commune / Neighbourhood",
+    communePh: "Example: Bab Ezzouar",
+    shopEmailLabel: "Shop sign-in email",
+    rewardLabel: "Reward when the card is full (8 stamps)",
+    rewardPh: "Example: a free drink",
+    tempPwLabel: "Temporary password for the shop",
+    genBtn: "New",
+    copyBtn: "Copy",
+    tempPwHint: "You will send this to the shop on WhatsApp; ask them to change it after their first sign-in.",
+    trialDaysLabel: "Free Trial (days)",
+    cooldownLabel: "Minutes between stamps",
+    planNoteTrial: "After the Trial: 10,000 DA / year. No payment now — the account is simply created.",
+    planNotePaid: "The account will be registered as an active Paid plan for 365 days from today at 10,000 DA / year — payment is arranged with the shop outside the dashboard.",
+    createTrialBtn: "Create Trial account — 14 days",
+    createPaidBtn: "Create Paid plan account — full year",
+    creating: "Creating the account…",
+    doneTitle: "Account created",
+    waLabel: "Message to send to the shop",
+    waSend: "Send on WhatsApp",
+    copyMsg: "Copy the message",
+    againBtn: "Create another shop",
+    listTitle: "Shops",
+    listHint: "Shops registered in Karta Plus, with each one's account type and remaining days.",
+    refresh: "Refresh",
+    searchPh: "Search by name, commune, email or number…",
+    filtersAria: "Filter shops",
+    filterAll: "All",
+    filterTrial: "On Trial",
+    filterPaid: "Paid plan",
+    filterSoon: "Ending soon",
+    filterExpired: "Period ended",
+    convertTitle: "Convert to Paid plan?",
+    convertYes: "Yes, convert to Paid plan",
+    convertNo: "No, leave it",
+    converting: "Converting…",
+    convertText: "The shop “{name}” will become an active Paid plan for a full year (365 days) from today until {date}, for 10,000 DA. The shop's information stays the same — only the account type and dates change.",
+    convertBtn: "Convert to Paid plan — full year (10,000 DA)",
+    convertSuccess: "The shop “{name}” is now on an active Paid plan for a full year until {date}.",
+    convertPartialShop: "Only part changed: the shop document was updated, but the user document refused.",
+    convertPartialUser: "Only part changed: the user document was updated, but the shop document refused.",
+    convertFail: "Could not convert the shop to Paid plan. The Firestore rules may not allow your account to edit another shop's documents.",
+    footer: "Accounts are created in the same Firebase project as kartaplus.isroot.in — the shop signs in via “I am a shop” with the email and temporary password.",
+    signedInAs: "Signed in as {name}",
+    rowType: "Type",
+    rowPlace: "Location",
+    rowPhone: "Phone",
+    rowLoginEmail: "Sign-in email",
+    rowReward: "Reward",
+    rowAccountType: "Account type",
+    paidAccount: "Paid plan — full year (10,000 DA)",
+    trialAccount: "Free Trial",
+    rowInitialPw: "Initial password",
+    checking: "Checking…",
+    show: "Show",
+    hide: "Hide",
+    copy: "Copy",
+    rowCreated: "Created on",
+    rowPlanStartedPaid: "Paid plan started on",
+    rowPlanStartedTrial: "Trial started on",
+    rowPaidEnds: "Paid plan ends on",
+    rowTrialEnds: "Trial ends on",
+    daysLeftParen: "({days} days left)",
+    unnamedShop: "Unnamed shop",
+    planPaidNoEnd: "Paid plan — no end date",
+    planNoTrial: "No Trial recorded",
+    planNoDate: "No valid date",
+    planPaidExpired: "Paid plan ended",
+    planTrialExpired: "Trial ended",
+    planEndsToday: "Ends today",
+    planPaidEndsToday: "Paid plan — ends today",
+    planDaysLeft: "{days} days left",
+    planPaidDaysLeft: "Paid plan — {days} days left",
+    planTrialDaysLeft: "{days} days left in the Trial",
+    listErrorTitle: "Could not read the shop list.",
+    listErrorNote: "Creating new accounts still works normally — only the list is blocked.",
+    listPermDenied: "The Firestore rules do not allow your account to read other shops (permission-denied).",
+    loadingShops: "Loading shops from Firestore…",
+    noShops: "No shops registered yet. Create the first shop with the form beside this list.",
+    noMatch: "No shop matches this search or filter.",
+    pwDeniedCell: "Cannot read it (permission-denied)",
+    pwNotSavedCell: "Not saved",
+    pwDeniedMsg: "The Firestore rules do not allow your account to read this shop's saved password (permission-denied).",
+    pwNotSavedMsg: "This shop's password is not saved (created before this feature, or changed since).",
+    copiedPw: "Temporary password copied.",
+    copiedShopPw: "Shop password copied.",
+    copiedMsg: "Message copied.",
+    copyFail: "Could not copy — copy it manually.",
+    errEmailInUse: "This email already has an account in Karta Plus. Use another email, or the shop signs in and changes its password via “Forgot password?”.",
+    errInvalidEmail: "This email is not valid.",
+    errWeakPw: "Password too short — Firebase accepts at least 6 characters.",
+    errWrongPw: "Wrong password for this email. Check it and try again, or press “Email me a password reset link” below.",
+    errUserNotFound: "No account with this email exists in Firebase yet. Press “Create the admin account and sign me in” below; it will be created with the email and password you entered.",
+    errInvalidCred: "Sign-in was refused: either the account does not exist in Firebase yet, or the password is wrong — Firebase does not say which. If this is the first time, press “Create the admin account and sign me in” below; if it says the account already exists, the password is the wrong part.",
+    errOpNotAllowed: "Email-and-password sign-in is disabled in the Firebase settings (Authentication). It must be enabled in the Firebase Console before you can sign in.",
+    errInvalidApiKey: "The Firebase settings in this page were refused. Screenshot this message and send it so it can be fixed.",
+    errTooMany: "Too many attempts. Wait a little and try again.",
+    errNetwork: "Could not reach the Firebase server, even though your connection seems to be working. Try again; if the error repeats, screenshot the error code below and send it.",
+    errPermDenied: "Firestore refused the operation (permission-denied). The account may have been created without the shop documents — do not retry with the same email before checking.",
+    errUnauthorizedDomain: "This domain is not authorized in Firebase Authentication. It must be added to Authorized domains in the Firebase Console.",
+    errGeneric: "Something went wrong. Try again.",
+    errSdk: "Could not load the Firebase library from any source. Check your connection and reload the page, or press Sign in to retry.",
+    errSdkLoading: "The Firebase library is still loading… wait a moment and try again.",
+    valValidEmail: "Enter a valid email.",
+    valEnterPw: "Enter the password.",
+    valNotAdmin: "This email is not the admin email. The correct email is already filled in: {email} — do not change it.",
+    valNotAdminKeep: "This email is not the admin email. Leave it as filled in: {email}.",
+    valEmailFirst: "Enter the correct email above first.",
+    valPwFirstCreate: "Enter above the password you want to sign in with; it will become your account password.",
+    valPwShort6: "Password too short — Firebase accepts at least 6 characters.",
+    resetSent: "A password reset link was sent to {email}. Check your email (and spam too), change the password, then sign in here with it.",
+    resetNoAccount: "No account with this email exists in Firebase yet, so there is no link to send. Press “Create the admin account and sign me in” below.",
+    alreadyExists: "The account with this email already exists in Firebase — it does not need creating. If the password you entered is correct, press “Sign in” above; if sign-in fails, the password is wrong: press “Email me a password reset link” below.",
+    profileWriteFail: "Could not write the shop profile. If the error is permission-denied, the Firestore rules must allow your account to write its own documents — that is fixed in the Firebase Console.",
+    profileIncompleteMsg: "The account exists, but its shop profile is incomplete. Complete it with the button in the setup box below.",
+    profilePermMsg: "Firestore refused to read your account profile (permission-denied). Try the complete-profile button below.",
+    verifyFail: "Could not verify your account.",
+    notAdminSignedIn: "This email ({email}) is not the admin email. Sign in with {admin}.",
+    adminCreated: "Your admin account ({email}) was created and you are signed in to the dashboard. From now on, always sign in with the same email and password.",
+    profileCompleted: "Your shop profile was written and you are signed in to the dashboard. From now on, sign in with the same email and password.",
+    createdNoProfileMsg: "The account was created, but the shop profile was not written. Press “Complete the shop profile and sign me in” below.",
+    signInFirst: "Sign in as admin first.",
+    valShopName: "Enter the shop name.",
+    valPhone: "Enter a valid WhatsApp number for the shop.",
+    valWilayaCommune: "Enter the wilaya and the commune.",
+    valShopEmail: "Enter a valid sign-in email for the shop.",
+    valTempPw8: "The temporary password must be at least 8 characters.",
+    shopCreatedTrial: "Shop account “{name}” created (Trial — {days} days). Send them the message on WhatsApp.",
+    shopCreatedPaid: "Shop account “{name}” created (Paid plan — full year). Send them the message on WhatsApp.",
+    doneSummaryPaid: "{name} · {email} · Paid plan for a full year until {date}. Send the sign-in details to the shop owner only.",
+    doneSummaryTrial: "{name} · {email} · Trial until {date}. Send the sign-in details to the shop owner only.",
+    waPaidLine: "Your account is on an active Paid plan for a full year (365 days) until {date} — 10,000 DA per year.",
+    waTrialLine: "You have {days} days of free Trial until {date}, then 10,000 DA per year.",
+    waSubLine: "Subscription: 10,000 DA per year.",
+    waRewardLine: "Reward after 8 stamps: {reward}",
+    waMessage: "Hello {name}, your shop account on Karta Plus is ready.\n\nSign in here: {url}\nPress “I am a shop” and sign in with:\nEmail: {email}\nTemporary password: {password}\n\nChange the password after your first sign-in.\n{extra}You will find the join QR and the stamp QR inside the account, ready to print at the checkout."
+  }
+  };
+
+  var lang = 'ar';
+  try {
+    var savedLang = window.localStorage.getItem('kp-admin-lang');
+    if (savedLang === 'ar' || savedLang === 'fr' || savedLang === 'en') lang = savedLang;
+  } catch (e) { /* storage may be blocked in embedded webviews; default Arabic */ }
+
+  var t = function(key, vars){
+    var s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+    if (vars) Object.keys(vars).forEach(function(k){
+      s = s.split('{' + k + '}').join(String(vars[k]));
+    });
+    return s;
+  };
+
+  /* ================= config & state ================= */
+  // Same Firebase project as the live Karta Plus site (kartaplus.isroot.in).
+  var FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyB16fIBVNQ2mi1fO92agZ2NiUwLJdogLn8',
+    authDomain: 'karta-plus.firebaseapp.com',
+    projectId: 'karta-plus',
+    storageBucket: 'karta-plus.firebasestorage.app',
+    messagingSenderId: '395679974655',
+    appId: '1:395679974655:web:23fe97da21451a461ff8ca'
+  };
+  var ADMIN_EMAIL = 'issamked008@gmail.com';
+  var ADMIN_EMAIL_HASHES = [
+    '86e3b23c4b94914788897f9acfbe68d603bebc3b53b23df5d6e5d27494027480',
+    '302b6a77f2183de8265b20153646708259bd0b4473b85f378e923cd0385e1800',
+    '81b2f5ed4af51af6e1db5a4ba4a7c0e7fc68595080b18019f3d81a44c148d5b9'
+  ];
+  var SITE_URL = 'https://kartaplus.isroot.in';
+  var DAY = 24 * 3600 * 1000;
+  var PAID_DAYS = 365;
+  var PAID_PRICE_DA = 10000;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var clean = function(v, max){ return String(v || '').replace(/[<>"'`]/g, '').trim().slice(0, max); };
+
+  var auth = null, db = null;         // set once the Firebase SDK loads
+  var sdkState = 'loading';           // loading | ready | failed
+  var sdkFailures = [];
+  var adminUser = null;
+  var pendingSetupUser = null;
+  var creatingAdmin = false;
+  var setupMode = 'default';          // default | missing | denied | createdNoProfile
+  var whoName = '';
+  var shops = null;
+  var shopsError = null;              // {key, code} | null
+  var activeFilter = 'all';
+  var pwCache = {};
+  var convertTarget = null;
+  var lastDone = null;                // data to rebuild the WhatsApp message per language
+  var busy = { login: false, createAdmin: false, reset: false, create: false, convert: false };
+
+  /* ================= messages (friendly text + real error code) ================= */
+  var lastMsg = null; // {type, key, vars, extraKey, code}
+  var renderMsg = function(){
+    var m = $('msg');
+    if (!lastMsg) { m.className = 'msg'; m.textContent = ''; return; }
+    m.className = 'msg ' + lastMsg.type;
+    m.textContent = '';
+    var main = document.createElement('span');
+    main.textContent = t(lastMsg.key, lastMsg.vars) +
+      (lastMsg.extraKey ? ' ' + t(lastMsg.extraKey, lastMsg.vars) : '');
+    m.appendChild(main);
+    if (lastMsg.code) {
+      var code = document.createElement('span');
+      code.className = 'code';
+      code.textContent = lastMsg.code;
+      m.appendChild(code);
+    }
+  };
+  var showMsg = function(type, key, vars, code, extraKey){
+    lastMsg = { type: type, key: key, vars: vars || null, code: code || '', extraKey: extraKey || '' };
+    renderMsg();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  var clearMsg = function(){ lastMsg = null; renderMsg(); };
+
+  var errCode = function(err){ return err && err.code ? String(err.code) : ''; };
+  var errDetail = function(err){
+    var c = errCode(err);
+    var parts = [];
+    if (c) parts.push(c);
+    if (err && err.message && String(err.message) !== c) parts.push(String(err.message));
+    if (c === 'auth/unauthorized-domain') {
+      try { parts.push('domain: ' + window.location.hostname); } catch (e) {}
+    }
+    return parts.join(' — ');
+  };
+  var friendlyKey = function(err){
+    var c = errCode(err);
+    if (c === 'auth/email-already-in-use') return 'errEmailInUse';
+    if (c === 'auth/invalid-email') return 'errInvalidEmail';
+    if (c === 'auth/weak-password') return 'errWeakPw';
+    if (c === 'auth/wrong-password') return 'errWrongPw';
+    if (c === 'auth/user-not-found') return 'errUserNotFound';
+    if (c === 'auth/invalid-credential') return 'errInvalidCred';
+    if (c === 'auth/operation-not-allowed') return 'errOpNotAllowed';
+    if (c === 'auth/invalid-api-key' || c === 'auth/app-not-authorized' ||
+        c.indexOf('auth/requests-from-referer') === 0) return 'errInvalidApiKey';
+    if (c === 'auth/too-many-requests') return 'errTooMany';
+    if (c === 'auth/network-request-failed' || c === 'auth/timeout' ||
+        c === 'unavailable' || c === 'firestore/unavailable') return 'errNetwork';
+    if (c === 'auth/unauthorized-domain') return 'errUnauthorizedDomain';
+    if (c === 'permission-denied' || c === 'firestore/permission-denied') return 'errPermDenied';
+    return 'errGeneric';
+  };
+  var showErr = function(err, prefixKey){
+    if (prefixKey) showMsg('err', prefixKey, null, errDetail(err), friendlyKey(err));
+    else showMsg('err', friendlyKey(err), null, errDetail(err));
+  };
+
+  /* ================= helpers ================= */
+  var sha256Hex = function(text){
+    var data = new TextEncoder().encode(String(text == null ? '' : text));
+    return crypto.subtle.digest('SHA-256', data).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    });
+  };
+  var isAdminEmail = function(email){
+    var cleanEmail = String(email || '').trim().toLowerCase();
+    if (cleanEmail === ADMIN_EMAIL) return Promise.resolve(true);
+    return Promise.resolve().then(function(){ return sha256Hex(cleanEmail); })
+      .then(function(hex){ return ADMIN_EMAIL_HASHES.indexOf(hex) !== -1; })
+      .catch(function(){ return false; });
+  };
+  var randHex = function(n){
+    var a = new Uint8Array(n); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+  };
+  var genPassword = function(){
+    var chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    var a = new Uint8Array(6); crypto.getRandomValues(a);
+    return 'Karta-' + Array.prototype.map.call(a, function(b){ return chars[b % chars.length]; }).join('');
+  };
+  var waNumber = function(phone){
+    var d = String(phone || '').replace(/[^0-9]/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.charAt(0) === '0') d = '213' + d.slice(1);
+    return d;
+  };
+  var copyText = function(text, okKey){
+    var done = function(){ showMsg('ok', okKey); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { showMsg('err', 'copyFail'); }
+      document.body.removeChild(ta);
+    }
+  };
+  var fmtDate = function(iso){
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.toISOString().slice(0, 10);
+  };
+
+  /* ================= language ================= */
+  var selectedPlan = function(){
+    var r = document.querySelector('input[name="plan"]:checked');
+    return r && r.value === 'paid' ? 'paid' : 'trial';
+  };
+  var syncPlanUI = function(){
+    var paid = selectedPlan() === 'paid';
+    $('planTrialLabel').classList.toggle('sel', !paid);
+    $('planPaidLabel').classList.toggle('sel', paid);
+    $('trialDays').disabled = paid;
+    $('planNote').textContent = t(paid ? 'planNotePaid' : 'planNoteTrial');
+    if (!busy.create) $('createBtn').textContent = t(paid ? 'createPaidBtn' : 'createTrialBtn');
+  };
+  var renderSetup = function(){
+    var textKey = setupMode === 'missing' ? 'setupMissing'
+      : setupMode === 'denied' ? 'setupDenied'
+      : setupMode === 'createdNoProfile' ? 'setupCreatedNoProfile' : 'setupDefault';
+    $('setupText').textContent = t(textKey);
+    if (!busy.createAdmin) {
+      $('createAdminBtn').textContent = t(
+        setupMode === 'denied' ? 'writeProfile'
+        : (pendingSetupUser || setupMode === 'missing' || setupMode === 'createdNoProfile')
+          ? 'completeProfile' : 'createAdmin');
+    }
+  };
+  var revealSetup = function(mode){
+    if (mode) setupMode = mode;
+    renderSetup();
+    $('setupBox').classList.remove('hidden');
+  };
+  var renderDone = function(){
+    if (!lastDone) return;
+    var d = lastDone;
+    $('doneSummary').textContent = t(d.plan === 'paid' ? 'doneSummaryPaid' : 'doneSummaryTrial',
+      { name: d.name, email: d.email, date: d.endIso.slice(0, 10) });
+    var planLine = d.plan === 'paid'
+      ? t('waPaidLine', { date: d.endIso.slice(0, 10) })
+      : (d.trialDays > 0
+        ? t('waTrialLine', { days: d.trialDays, date: d.endIso.slice(0, 10) })
+        : t('waSubLine'));
+    var extra = (d.rewardText ? t('waRewardLine', { reward: d.rewardText }) + '\n' : '') + planLine + '\n';
+    var message = t('waMessage', {
+      name: d.name, url: SITE_URL, email: d.email, password: d.password, extra: extra
+    });
+    $('waText').value = message;
+    $('waText').dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $('waSend').href = 'https://wa.me/' + waNumber(d.phone) + '?text=' + encodeURIComponent(message);
+  };
+  var applyLang = function(newLang){
+    lang = newLang;
+    try { window.localStorage.setItem('kp-admin-lang', lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function(el){
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function(el){
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+    });
+    $('statsSection').setAttribute('aria-label', t('statsAria'));
+    $('plansGroup').setAttribute('aria-label', t('plansAria'));
+    $('filtersGroup').setAttribute('aria-label', t('filtersAria'));
+    if (!busy.login) $('loginBtn').textContent = t('signIn');
+    if (!busy.reset) $('resetPwBtn').textContent = t('resetBtn');
+    if (whoName) $('whoText').textContent = t('signedInAs', { name: whoName });
+    renderSetup();
+    syncPlanUI();
+    renderMsg();
+    renderDone();
+    if (adminUser) renderShops();
+    if (convertTarget) renderConvertText();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function(b){
+    b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang')); });
+  });
+
+  /* ================= views ================= */
+  var showLogin = function(){
+    $('loginSection').classList.remove('hidden');
+    $('dashSection').classList.add('hidden');
+    $('whoBox').classList.add('hidden');
+  };
+  var showDash = function(){
+    $('loginSection').classList.add('hidden');
+    $('dashSection').classList.remove('hidden');
+    $('whoBox').classList.remove('hidden');
+  };
+  $('setupToggle').addEventListener('click', function(){
+    var box = $('setupBox');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) $('createAdminBtn').focus();
+  });
+
+  /* ================= plan status & shops list ================= */
+  var planInfo = function(shop){
+    var isPaid = shop.plan === 'paid' || (!shop.plan && !!(shop.paidUntil || shop.subscriptionEndsAt) && !shop.trialEndsAt);
+    var endIso = isPaid ? (shop.paidUntil || shop.subscriptionEndsAt || null)
+                        : (shop.trialEndsAt || shop.subscriptionEndsAt || null);
+    if (!endIso) return { key: 'none', isPaid: isPaid, endIso: null, days: null,
+      label: t(isPaid ? 'planPaidNoEnd' : 'planNoTrial') };
+    var end = new Date(endIso).getTime();
+    if (isNaN(end)) return { key: 'none', isPaid: isPaid, endIso: null, days: null, label: t('planNoDate') };
+    var days = Math.ceil((end - Date.now()) / DAY);
+    if (days < 0) return { key: 'expired', isPaid: isPaid, endIso: endIso, days: days,
+      label: t(isPaid ? 'planPaidExpired' : 'planTrialExpired') };
+    if (days <= 3) return { key: 'soon', isPaid: isPaid, endIso: endIso, days: days,
+      label: days === 0 ? t(isPaid ? 'planPaidEndsToday' : 'planEndsToday')
+                        : t(isPaid ? 'planPaidDaysLeft' : 'planDaysLeft', { days: days }) };
+    return { key: isPaid ? 'paid' : 'trial', isPaid: isPaid, endIso: endIso, days: days,
+      label: t(isPaid ? 'planPaidDaysLeft' : 'planTrialDaysLeft', { days: days }) };
+  };
+  var renderStats = function(){
+    if (!shops) {
+      ['statTotal','statTrial','statPaid','statSoon','statExpired'].forEach(function(id){ $(id).textContent = '—'; });
+      return;
+    }
+    var trial = 0, paid = 0, soon = 0, expired = 0;
+    shops.forEach(function(s){
+      var p = planInfo(s);
+      if (p.key === 'expired') expired++;
+      else if (p.isPaid && (p.key === 'paid' || p.key === 'soon')) paid++;
+      else if (!p.isPaid && (p.key === 'trial' || p.key === 'soon')) trial++;
+      if (p.key === 'soon') soon++;
+    });
+    $('statTotal').textContent = shops.length;
+    $('statTrial').textContent = trial;
+    $('statPaid').textContent = paid;
+    $('statSoon').textContent = soon;
+    $('statExpired').textContent = expired;
+  };
+  var fetchPassword = function(shopId){
+    if (Object.prototype.hasOwnProperty.call(pwCache, shopId)) return Promise.resolve(pwCache[shopId]);
+    if (!db) return Promise.resolve('');
+    return db.collection('shopSecrets').doc(shopId).get().then(function(snap){
+      var d = snap.exists ? snap.data() : null;
+      pwCache[shopId] = (d && d.initialPassword) ? String(d.initialPassword) : '';
+      return pwCache[shopId];
+    }).catch(function(err){
+      var c = errCode(err);
+      pwCache[shopId] = (c === 'permission-denied' || c === 'firestore/permission-denied') ? 'denied' : '';
+      return pwCache[shopId];
+    });
+  };
+  var hydratePasswords = function(list){
+    list.forEach(function(s){
+      fetchPassword(s.id).then(function(v){
+        var cell = $('pw-' + s.id);
+        if (!cell) return;
+        var showBtn = document.querySelector('[data-pw-show="' + s.id + '"]');
+        var copyBtn = document.querySelector('[data-pw-copy="' + s.id + '"]');
+        if (v && v !== 'denied') {
+          if (cell.getAttribute('data-state') === 'checking') {
+            cell.textContent = '••••••••';
+            cell.setAttribute('data-state', 'masked');
+          }
+        } else {
+          cell.textContent = t(v === 'denied' ? 'pwDeniedCell' : 'pwNotSavedCell');
+          cell.style.fontFamily = 'inherit';
+          cell.setAttribute('data-state', 'none');
+          if (showBtn) showBtn.classList.add('hidden');
+          if (copyBtn) copyBtn.classList.add('hidden');
+        }
+      });
+    });
+  };
+  var renderShops = function(){
+    var box = $('shopsBox');
+    renderStats();
+    if (shopsError) {
+      box.innerHTML = '<div class="state error"><b>' + esc(t('listErrorTitle')) + '</b><br>' +
+        esc(t(shopsError.key)) + '<br>' + esc(t('listErrorNote')) +
+        (shopsError.code ? '<br><span dir="ltr">' + esc(shopsError.code) + '</span>' : '') + '</div>';
+      return;
+    }
+    if (!shops) {
+      box.innerHTML = '<div class="state"><div class="spinner"></div>' + esc(t('loadingShops')) + '</div>';
+      return;
+    }
+    if (!shops.length) {
+      box.innerHTML = '<div class="state">' + esc(t('noShops')) + '</div>';
+      return;
+    }
+    var q = clean($('search').value, 80).toLowerCase();
+    var list = shops.filter(function(s){
+      var p = planInfo(s);
+      if (activeFilter === 'trial' && (p.isPaid || (p.key !== 'trial' && p.key !== 'soon'))) return false;
+      if (activeFilter === 'paid' && (!p.isPaid || (p.key !== 'paid' && p.key !== 'soon'))) return false;
+      if (activeFilter === 'soon' && p.key !== 'soon') return false;
+      if (activeFilter === 'expired' && p.key !== 'expired') return false;
+      if (!q) return true;
+      var hay = [s.name, s.niche, s.location, s.email, s.phone].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if (!list.length) {
+      box.innerHTML = '<div class="state">' + esc(t('noMatch')) + '</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(s){
+      var p = planInfo(s);
+      var wa = waNumber(s.phone);
+      var rows = '';
+      rows += '<div>' + esc(t('rowType')) + ': <b>' + esc(s.niche || '—') + '</b></div>';
+      rows += '<div>' + esc(t('rowPlace')) + ': <b>' + esc(s.location || '—') + '</b></div>';
+      rows += '<div>' + esc(t('rowPhone')) + ': <b class="ltr">' + esc(s.phone || '—') + '</b>' +
+        (wa ? ' · <a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : '') + '</div>';
+      rows += '<div>' + esc(t('rowLoginEmail')) + ': <b class="ltr">' + esc(s.email || '—') + '</b></div>';
+      if (s.rewardText) rows += '<div>' + esc(t('rowReward')) + ': <b>' + esc(s.rewardText) + '</b></div>';
+      rows += '<div>' + esc(t('rowAccountType')) + ': <b>' + esc(t(p.isPaid ? 'paidAccount' : 'trialAccount')) + '</b></div>';
+      rows += '<div>' + esc(t('rowInitialPw')) + ': <span class="pw-cell"><span class="pw-val" data-state="checking" id="pw-' + esc(s.id) + '">' + esc(t('checking')) + '</span>' +
+        '<button class="mini-btn" type="button" data-pw-show="' + esc(s.id) + '">' + esc(t('show')) + '</button>' +
+        '<button class="mini-btn" type="button" data-pw-copy="' + esc(s.id) + '">' + esc(t('copy')) + '</button></span></div>';
+      rows += '<div>' + esc(t('rowCreated')) + ': <b class="ltr">' + fmtDate(s.createdAt) + '</b></div>';
+      if (s.planStartedAt && fmtDate(s.planStartedAt) !== fmtDate(s.createdAt)) {
+        rows += '<div>' + esc(t(p.isPaid ? 'rowPlanStartedPaid' : 'rowPlanStartedTrial')) +
+          ': <b class="ltr">' + fmtDate(s.planStartedAt) + '</b></div>';
+      }
+      rows += '<div>' + esc(t(p.isPaid ? 'rowPaidEnds' : 'rowTrialEnds')) + ': <b class="ltr">' + fmtDate(p.endIso) + '</b>' +
+        (p.days !== null && p.days >= 0 ? ' ' + esc(t('daysLeftParen', { days: p.days })) : '') + '</div>';
+      var actions = p.isPaid ? '' :
+        '<div class="shop-actions"><button class="btn-convert" type="button" data-convert="' + esc(s.id) + '">' +
+        esc(t('convertBtn')) + '</button></div>';
+      return '<article class="shop"><div class="shop-top">' +
+        '<span class="shop-name">' + esc(s.name || t('unnamedShop')) + '</span>' +
+        '<span class="badge ' + p.key + '">' + esc(p.label) + '</span></div>' +
+        '<div class="shop-meta">' + rows + '</div>' + actions + '</article>';
+    }).join('');
+    hydratePasswords(list);
+  };
+  var loadShops = function(){
+    if (!db) return;
+    shops = null; shopsError = null; renderShops();
+    db.collection('shops').get().then(function(snap){
+      var arr = [];
+      snap.forEach(function(doc){
+        var d = doc.data() || {};
+        d.id = doc.id;
+        arr.push(d);
+      });
+      arr.sort(function(a, b){ return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+      shops = arr;
+      renderShops();
+    }).catch(function(err){
+      var c = errCode(err);
+      shopsError = {
+        key: (c === 'permission-denied' || c === 'firestore/permission-denied') ? 'listPermDenied' : friendlyKey(err),
+        code: errDetail(err)
+      };
+      renderShops();
+    });
+  };
+  $('refreshBtn').addEventListener('click', loadShops);
+  $('search').addEventListener('input', renderShops);
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(chip){
+    chip.addEventListener('click', function(){
+      activeFilter = chip.getAttribute('data-filter');
+      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){
+        c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+      });
+      renderShops();
+    });
+  });
+
+  /* ================= convert trial -> paid ================= */
+  var renderConvertText = function(){
+    if (!convertTarget) return;
+    var end = new Date(Date.now() + PAID_DAYS * DAY);
+    $('convertText').textContent = t('convertText', {
+      name: convertTarget.name || '', date: end.toISOString().slice(0, 10)
+    });
+  };
+  var openConvert = function(shop){
+    convertTarget = shop;
+    renderConvertText();
+    $('convertModal').classList.remove('hidden');
+    $('convertYes').focus();
+  };
+  var closeConvert = function(){
+    convertTarget = null;
+    $('convertModal').classList.add('hidden');
+  };
+  $('convertNo').addEventListener('click', closeConvert);
+  $('convertModal').addEventListener('click', function(e){ if (e.target === this) closeConvert(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !$('convertModal').classList.contains('hidden')) closeConvert();
+  });
+  $('convertYes').addEventListener('click', function(){
+    var shop = convertTarget;
+    if (!shop || !db || busy.convert) return;
+    var now = new Date();
+    var endIso = new Date(now.getTime() + PAID_DAYS * DAY).toISOString();
+    var patch = {
+      plan: 'paid', subscriptionStatus: 'active',
+      planStartedAt: now.toISOString(), subscriptionEndsAt: endIso,
+      trialEndsAt: null, paidUntil: endIso, paidAt: now.toISOString(),
+      priceDA: PAID_PRICE_DA, convertedFromTrialAt: now.toISOString()
+    };
+    busy.convert = true;
+    $('convertYes').disabled = true;
+    $('convertYes').textContent = t('converting');
+    var shopOk = false, userOk = false, firstErr = null;
+    db.collection('shops').doc(shop.id).update(patch)
+      .then(function(){ shopOk = true; })
+      .catch(function(err){ firstErr = firstErr || err; })
+      .then(function(){ return db.collection('users').doc(shop.id).update(patch); })
+      .then(function(){ userOk = true; })
+      .catch(function(err){ firstErr = firstErr || err; })
+      .then(function(){
+        busy.convert = false;
+        $('convertYes').disabled = false;
+        $('convertYes').textContent = t('convertYes');
+        closeConvert();
+        if (shopOk && userOk) {
+          Object.assign(shop, patch);
+          renderShops();
+          showMsg('ok', 'convertSuccess', { name: shop.name || '', date: endIso.slice(0, 10) });
+        } else if (shopOk || userOk) {
+          Object.assign(shop, patch);
+          renderShops();
+          showMsg('err', shopOk ? 'convertPartialShop' : 'convertPartialUser',
+            null, errDetail(firstErr), friendlyKey(firstErr));
+        } else {
+          showMsg('err', 'convertFail', null, errDetail(firstErr), friendlyKey(firstErr));
+        }
+      });
+  });
+  $('shopsBox').addEventListener('click', function(e){
+    var conv = e.target.closest ? e.target.closest('[data-convert]') : null;
+    if (conv) {
+      var shop = (shops || []).filter(function(x){ return x.id === conv.getAttribute('data-convert'); })[0];
+      if (shop) openConvert(shop);
+      return;
+    }
+    var show = e.target.closest ? e.target.closest('[data-pw-show]') : null;
+    if (show) {
+      var id = show.getAttribute('data-pw-show');
+      var cell = $('pw-' + id);
+      if (cell.getAttribute('data-state') === 'shown') {
+        cell.textContent = '••••••••';
+        cell.setAttribute('data-state', 'masked');
+        show.textContent = t('show');
+        return;
+      }
+      show.disabled = true;
+      fetchPassword(id).then(function(v){
+        show.disabled = false;
+        if (v && v !== 'denied') {
+          cell.textContent = v;
+          cell.setAttribute('data-state', 'shown');
+          show.textContent = t('hide');
+        } else showMsg('err', v === 'denied' ? 'pwDeniedMsg' : 'pwNotSavedMsg');
+      });
+      return;
+    }
+    var copy = e.target.closest ? e.target.closest('[data-pw-copy]') : null;
+    if (copy) {
+      copy.disabled = true;
+      fetchPassword(copy.getAttribute('data-pw-copy')).then(function(v){
+        copy.disabled = false;
+        if (v && v !== 'denied') copyText(v, 'copiedShopPw');
+        else showMsg('err', v === 'denied' ? 'pwDeniedMsg' : 'pwNotSavedMsg');
+      });
+    }
+  });
+
+  /* ================= Firebase SDK loading (with fallbacks) =================
+     The SDK used to load only from www.gstatic.com; if that host is
+     blocked on the user's network, sign-in was impossible and the page
+     misleadingly blamed the internet connection. Now it falls back to
+     jsDelivr and unpkg, and failures show the real cause. */
+  var SDK_BASES = [
+    'https://www.gstatic.com/firebasejs/10.12.2/',
+    'https://cdn.jsdelivr.net/npm/firebase@10.12.2/',
+    'https://unpkg.com/firebase@10.12.2/'
+  ];
+  var SDK_FILES = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
+  var loadScript = function(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      var timer = setTimeout(function(){ cleanup(); reject(new Error('timeout: ' + src)); }, 15000);
+      var cleanup = function(){ clearTimeout(timer); s.onload = null; s.onerror = null; };
+      s.src = src;
+      s.onload = function(){ cleanup(); resolve(); };
+      s.onerror = function(){ cleanup(); reject(new Error('failed to load: ' + src)); };
+      document.head.appendChild(s);
+    });
+  };
+  var sdkReady = function(){
+    return typeof window.firebase !== 'undefined' &&
+      typeof window.firebase.auth === 'function' &&
+      typeof window.firebase.firestore === 'function';
+  };
+  var loadSdkFrom = function(base){
+    var chain = Promise.resolve();
+    SDK_FILES.forEach(function(f){
+      chain = chain.then(function(){ return loadScript(base + f); });
+    });
+    return chain.then(function(){
+      if (!sdkReady()) throw new Error('SDK incomplete from ' + base);
+    });
+  };
+  var sdkPromise = null;
+  var ensureSdk = function(){
+    if (sdkState === 'ready') return Promise.resolve(true);
+    if (sdkPromise) return sdkPromise;
+    sdkState = 'loading';
+    sdkFailures = [];
+    var attempt = function(i){
+      if (i >= SDK_BASES.length) return Promise.reject(new Error(sdkFailures.join('\n')));
+      return loadSdkFrom(SDK_BASES[i]).catch(function(err){
+        sdkFailures.push(String(err && err.message || err));
+        return attempt(i + 1);
+      });
+    };
+    sdkPromise = attempt(0).then(function(){
+      initFirebase();
+      sdkState = 'ready';
+      sdkPromise = null;
+      return true;
+    }).catch(function(err){
+      sdkState = 'failed';
+      sdkPromise = null;
+      showMsg('err', 'errSdk', null, String(err && err.message || err));
+      return false;
+    });
+    return sdkPromise;
+  };
+  var requireSdk = function(){
+    if (sdkState === 'ready' && auth && db) return Promise.resolve(true);
+    if (sdkState === 'loading') {
+      showMsg('err', 'errSdkLoading');
+      return ensureSdk();
+    }
+    return ensureSdk(); // failed earlier: retry all sources
+  };
+
+  /* ================= admin sign-in =================
+     Auth persistence is NONE (in-memory) on purpose: embedded webviews
+     (like the Muse app) often block IndexedDB/sessionStorage for
+     iframes, and Firebase Auth then fails sign-in with
+     auth/network-request-failed even though the user is online.
+     In-memory persistence avoids browser storage entirely; the
+     trade-off is signing in again after a refresh. */
+  var setMemoryPersistence = function(authInstance){
+    try {
+      return authInstance.setPersistence(window.firebase.auth.Auth.Persistence.NONE)
+        .catch(function(){});
+    } catch (e) { return Promise.resolve(); }
+  };
+  var finishAdminEntry = function(user, okKey, okVars){
+    creatingAdmin = false;
+    pendingSetupUser = null;
+    setupMode = 'default';
+    adminUser = user;
+    whoName = user.email || ADMIN_EMAIL;
+    $('whoText').textContent = t('signedInAs', { name: whoName });
+    $('adminPassword').value = '';
+    $('setupBox').classList.add('hidden');
+    clearMsg();
+    showDash();
+    if (okKey) showMsg('ok', okKey, okVars);
+    loadShops();
+  };
+  var ensureAdminDocs = function(user){
+    var uid = user.uid;
+    var now = new Date();
+    var endIso = new Date(now.getTime() + PAID_DAYS * DAY).toISOString();
+    var base = {
+      name: 'issam', niche: 'Retail', email: user.email || ADMIN_EMAIL,
+      phone: '', location: '', wilaya: '', commune: '', rewardText: '',
+      lat: null, lng: null, cooldownMinutes: 60, avatarUrl: '',
+      createdAt: now.toISOString(),
+      plan: 'paid', subscriptionStatus: 'active',
+      planStartedAt: now.toISOString(), subscriptionEndsAt: endIso,
+      trialEndsAt: null, paidUntil: endIso, paidAt: now.toISOString(),
+      priceDA: 0
+    };
+    return db.collection('users').doc(uid).get().then(function(snap){
+      var existing = snap.exists ? snap.data() : null;
+      var userWrite = existing
+        ? db.collection('users').doc(uid).set({ role: 'shop' }, { merge: true })
+        : db.collection('users').doc(uid).set(
+            Object.assign({ role: 'shop', createdByAdmin: 'self-admin-setup' }, base));
+      return userWrite
+        .then(function(){ return db.collection('shops').doc(uid).get(); })
+        .then(function(shopSnap){
+          if (shopSnap.exists) return null;
+          var shopBase = existing ? Object.assign({}, base, existing) : Object.assign({}, base);
+          delete shopBase.role;
+          delete shopBase.createdByAdmin;
+          if (!shopBase.name) shopBase.name = 'issam';
+          if (!shopBase.email) shopBase.email = user.email || ADMIN_EMAIL;
+          shopBase.cardQrToken = 'join_' + randHex(12);
+          return db.collection('shops').doc(uid).set(shopBase);
+        })
+        .then(function(){ return db.collection('shopSecrets').doc(uid).get(); })
+        .then(function(secSnap){
+          if (secSnap.exists) return null;
+          return db.collection('shopSecrets').doc(uid).set({ stampSecret: 'sec_' + randHex(32) });
+        });
+    });
+  };
+  var initFirebase = function(){
+    if (!window.firebase.apps || !window.firebase.apps.length) {
+      window.firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    auth = window.firebase.auth();
+    db = window.firebase.firestore();
+    setMemoryPersistence(auth);
+    auth.onAuthStateChanged(function(user){
+      if (creatingAdmin) return;
+      if (!user) {
+        adminUser = null;
+        pendingSetupUser = null;
+        whoName = '';
+        showLogin();
+        return;
+      }
+      isAdminEmail(user.email).then(function(ok){
+        if (!ok) {
+          showMsg('err', 'notAdminSignedIn', { email: user.email || '', admin: ADMIN_EMAIL });
+          auth.signOut();
+          return null;
+        }
+        return db.collection('users').doc(user.uid).get().then(function(snap){
+          var profile = snap.exists ? snap.data() : null;
+          if (!profile || profile.role !== 'shop') {
+            pendingSetupUser = user;
+            adminUser = null;
+            showLogin();
+            revealSetup('missing');
+            showMsg('err', 'profileIncompleteMsg');
+            return;
+          }
+          whoName = profile.name || user.email;
+          $('whoText').textContent = t('signedInAs', { name: whoName });
+          adminUser = user;
+          pendingSetupUser = null;
+          showDash();
+          loadShops();
+        });
+      }).catch(function(err){
+        var c = errCode(err);
+        if (c === 'permission-denied' || c === 'firestore/permission-denied') {
+          pendingSetupUser = user;
+          adminUser = null;
+          showLogin();
+          revealSetup('denied');
+          showMsg('err', 'profilePermMsg', null, errDetail(err));
+        } else {
+          showErr(err, 'verifyFail');
+          auth.signOut();
+        }
+      });
+    });
+  };
+
+  $('loginForm').addEventListener('submit', function(e){
+    e.preventDefault(); clearMsg();
+    var email = clean($('adminEmail').value, 100).toLowerCase();
+    var pw = $('adminPassword').value;
+    if (!email || email.indexOf('@') === -1) { showMsg('err', 'valValidEmail'); $('adminEmail').focus(); return; }
+    if (!pw) { showMsg('err', 'valEnterPw'); $('adminPassword').focus(); return; }
+    if (busy.login) return;
+    busy.login = true;
+    $('loginBtn').disabled = true;
+    $('loginBtn').textContent = t('signingIn');
+    var attemptSignIn = function(isRetry){
+      return setMemoryPersistence(auth)
+        .then(function(){ return auth.signInWithEmailAndPassword(email, pw); })
+        .catch(function(err){
+          // One automatic retry for a transient network failure.
+          if (!isRetry && errCode(err) === 'auth/network-request-failed') {
+            $('loginBtn').textContent = t('retrying');
+            return new Promise(function(res){ setTimeout(res, 1500); })
+              .then(function(){ return attemptSignIn(true); });
+          }
+          throw err;
+        });
+    };
+    requireSdk().then(function(ok){
+      if (!ok) throw { code: 'sdk/load-failed', message: sdkFailures.join('\n') };
+      return isAdminEmail(email);
+    }).then(function(ok){
+      if (!ok) throw { code: 'admin/not-allowed' };
+      return attemptSignIn(false);
+    }).then(function(){
+      $('adminPassword').value = '';
+    }).catch(function(err){
+      var c = errCode(err);
+      if (c === 'admin/not-allowed') {
+        showMsg('err', 'valNotAdmin', { email: ADMIN_EMAIL });
+      } else if (c === 'sdk/load-failed') {
+        showMsg('err', 'errSdk', null, errDetail(err));
+      } else {
+        showErr(err);
+        if (c === 'auth/user-not-found' || c === 'auth/invalid-credential' || c === 'auth/wrong-password') {
+          revealSetup('default');
+        }
+      }
+    }).then(function(){
+      busy.login = false;
+      $('loginBtn').disabled = false;
+      $('loginBtn').textContent = t('signIn');
+    });
+  });
+
+  $('createAdminBtn').addEventListener('click', function(){
+    clearMsg();
+    if (busy.createAdmin) return;
+    var btn = $('createAdminBtn');
+    var finish = function(){
+      busy.createAdmin = false;
+      btn.disabled = false;
+      renderSetup();
+    };
+    requireSdk().then(function(ok){
+      if (!ok) { showMsg('err', 'errSdk', null, sdkFailures.join('\n')); return null; }
+      if (pendingSetupUser) {
+        var pendingUser = pendingSetupUser;
+        creatingAdmin = true;
+        busy.createAdmin = true;
+        btn.disabled = true;
+        btn.textContent = t('writingProfile');
+        return ensureAdminDocs(pendingUser).then(function(){
+          finishAdminEntry(pendingUser, 'profileCompleted');
+        }).catch(function(err){
+          creatingAdmin = false;
+          showErr(err, 'profileWriteFail');
+        }).then(finish);
+      }
+      var email = clean($('adminEmail').value, 100).toLowerCase();
+      var pw = $('adminPassword').value;
+      if (!email || email.indexOf('@') === -1) { showMsg('err', 'valEmailFirst'); $('adminEmail').focus(); return null; }
+      if (!pw) { showMsg('err', 'valPwFirstCreate'); $('adminPassword').focus(); return null; }
+      if (pw.length < 6) { showMsg('err', 'valPwShort6'); $('adminPassword').focus(); return null; }
+      busy.createAdmin = true;
+      btn.disabled = true;
+      btn.textContent = t('creatingAdmin');
+      var createdUser = null;
+      return isAdminEmail(email).then(function(allowed){
+        if (!allowed) throw { code: 'admin/not-allowed' };
+        creatingAdmin = true;
+        return setMemoryPersistence(auth)
+          .then(function(){ return auth.createUserWithEmailAndPassword(email, pw); });
+      }).then(function(cred){
+        createdUser = cred.user;
+        return ensureAdminDocs(createdUser);
+      }).then(function(){
+        finishAdminEntry(createdUser, 'adminCreated', { email: email });
+      }).catch(function(err){
+        creatingAdmin = false;
+        var c = errCode(err);
+        if (createdUser) {
+          pendingSetupUser = createdUser;
+          revealSetup('createdNoProfile');
+          showMsg('err', 'createdNoProfileMsg', null, errDetail(err), friendlyKey(err));
+        } else if (c === 'admin/not-allowed') {
+          showMsg('err', 'valNotAdminKeep', { email: ADMIN_EMAIL });
+        } else if (c === 'auth/email-already-in-use') {
+          showMsg('err', 'alreadyExists', null, errDetail(err));
+          revealSetup('default');
+        } else {
+          showErr(err);
+        }
+      }).then(finish);
+    });
+  });
+
+  $('resetPwBtn').addEventListener('click', function(){
+    clearMsg();
+    var email = clean($('adminEmail').value, 100).toLowerCase();
+    if (!email || email.indexOf('@') === -1) { showMsg('err', 'valEmailFirst'); $('adminEmail').focus(); return; }
+    if (busy.reset) return;
+    busy.reset = true;
+    var btn = $('resetPwBtn');
+    btn.disabled = true;
+    btn.textContent = t('sendingReset');
+    requireSdk().then(function(ok){
+      if (!ok) throw { code: 'sdk/load-failed', message: sdkFailures.join('\n') };
+      return isAdminEmail(email);
+    }).then(function(allowed){
+      if (!allowed) throw { code: 'admin/not-allowed' };
+      return auth.sendPasswordResetEmail(email);
+    }).then(function(){
+      showMsg('ok', 'resetSent', { email: email });
+    }).catch(function(err){
+      var c = errCode(err);
+      if (c === 'admin/not-allowed') {
+        showMsg('err', 'valNotAdminKeep', { email: ADMIN_EMAIL });
+      } else if (c === 'sdk/load-failed') {
+        showMsg('err', 'errSdk', null, errDetail(err));
+      } else if (c === 'auth/user-not-found' || c === 'auth/invalid-credential') {
+        showMsg('err', 'resetNoAccount', null, errDetail(err));
+      } else {
+        showErr(err);
+      }
+    }).then(function(){
+      busy.reset = false;
+      btn.disabled = false;
+      btn.textContent = t('resetBtn');
+    });
+  });
+
+  $('logoutBtn').addEventListener('click', function(){
+    pendingSetupUser = null;
+    setupMode = 'default';
+    $('setupBox').classList.add('hidden');
+    clearMsg();
+    if (auth) auth.signOut();
+    else showLogin();
+  });
+
+  /* ================= create shop ================= */
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="plan"]'), function(r){
+    r.addEventListener('change', syncPlanUI);
+  });
+  $('password').value = genPassword();
+  $('genPw').addEventListener('click', function(){ $('password').value = genPassword(); });
+  $('copyPw').addEventListener('click', function(){ copyText($('password').value, 'copiedPw'); });
+
+  $('createForm').addEventListener('submit', function(e){
+    e.preventDefault(); clearMsg();
+    if (!adminUser || !auth) { showMsg('err', 'signInFirst'); return; }
+    if (busy.create) return;
+
+    var name = clean($('shopName').value, 80);
+    var niche = clean($('niche').value, 60) || 'Retail';
+    var phone = clean($('phone').value, 30);
+    var wilaya = clean($('wilaya').value, 60);
+    var commune = clean($('commune').value, 80);
+    var location = [commune, wilaya].filter(Boolean).join(', ');
+    var email = clean($('email').value, 100).toLowerCase();
+    var rewardText = clean($('reward').value, 100);
+    var password = $('password').value;
+    var cooldown = Math.max(0, Math.min(240, parseInt($('cooldown').value, 10) || 0));
+    var plan = selectedPlan();
+    var trialDays = plan === 'paid' ? PAID_DAYS
+      : Math.max(0, Math.min(365, parseInt($('trialDays').value, 10) || 0));
+
+    if (!name) { showMsg('err', 'valShopName'); $('shopName').focus(); return; }
+    if (!phone || waNumber(phone).length < 9) { showMsg('err', 'valPhone'); $('phone').focus(); return; }
+    if (!wilaya || !commune) { showMsg('err', 'valWilayaCommune'); return; }
+    if (!email || email.indexOf('@') === -1) { showMsg('err', 'valShopEmail'); $('email').focus(); return; }
+    if (password.length < 8) { showMsg('err', 'valTempPw8'); $('password').focus(); return; }
+
+    busy.create = true;
+    $('createBtn').disabled = true;
+    $('createBtn').textContent = t('creating');
+
+    // Secondary Firebase app: the shop is created on its own in-memory
+    // session and writes its own users/shops/shopSecrets docs, so the
+    // admin stays signed in and no Firestore rules change is needed.
+    var secondary = window.firebase.initializeApp(FIREBASE_CONFIG, 'kp-creator-' + Date.now());
+    var sAuth = secondary.auth();
+    var sDb = secondary.firestore();
+    var createdUser = null;
+
+    setMemoryPersistence(sAuth)
+      .then(function(){ return sAuth.createUserWithEmailAndPassword(email, password); })
+      .then(function(cred){
+        createdUser = cred.user;
+        var uid = createdUser.uid;
+        var now = new Date();
+        var endIso = new Date(now.getTime() + trialDays * DAY).toISOString();
+        var base = {
+          name: name, niche: niche, email: email, phone: phone, location: location,
+          wilaya: wilaya, commune: commune, rewardText: rewardText,
+          lat: null, lng: null, cooldownMinutes: cooldown, avatarUrl: '',
+          createdAt: now.toISOString(),
+          plan: plan,
+          subscriptionStatus: plan === 'paid' ? 'active' : 'trial',
+          planStartedAt: now.toISOString(),
+          subscriptionEndsAt: endIso,
+          trialEndsAt: plan === 'paid' ? null : endIso,
+          paidUntil: plan === 'paid' ? endIso : null,
+          paidAt: plan === 'paid' ? now.toISOString() : null,
+          priceDA: plan === 'paid' ? PAID_PRICE_DA : 0
+        };
+        var userDoc = Object.assign({ role: 'shop', createdByAdmin: adminUser.email || '' }, base);
+        var shopDoc = Object.assign({ cardQrToken: 'join_' + randHex(12) }, base);
+        return sDb.collection('users').doc(uid).set(userDoc)
+          .then(function(){ return sDb.collection('shops').doc(uid).set(shopDoc); })
+          .then(function(){ return sDb.collection('shopSecrets').doc(uid).set({ stampSecret: 'sec_' + randHex(32), initialPassword: password }); })
+          .then(function(){ return endIso; });
+      })
+      .then(function(endIso){
+        lastDone = {
+          name: name, email: email, phone: phone, password: password,
+          rewardText: rewardText, plan: plan, trialDays: trialDays, endIso: endIso
+        };
+        renderDone();
+        $('createCard').classList.add('hidden');
+        $('doneCard').classList.remove('hidden');
+        showMsg('ok', plan === 'paid' ? 'shopCreatedPaid' : 'shopCreatedTrial',
+          { name: name, days: trialDays });
+        loadShops();
+      })
+      .catch(function(err){
+        var rollback = createdUser ? createdUser.delete().catch(function(){}) : Promise.resolve();
+        rollback.then(function(){ showErr(err); });
+      })
+      .then(function(){ return sAuth.signOut().catch(function(){}); })
+      .then(function(){ return secondary.delete().catch(function(){}); })
+      .then(function(){
+        busy.create = false;
+        $('createBtn').disabled = false;
+        syncPlanUI();
+      });
+  });
+
+  $('copyBtn').addEventListener('click', function(){ copyText($('waText').value, 'copiedMsg'); });
+  $('againBtn').addEventListener('click', function(){
+    $('createForm').reset();
+    document.querySelector('input[name="plan"][value="trial"]').checked = true;
+    syncPlanUI();
+    $('trialDays').value = 14;
+    $('cooldown').value = 60;
+    $('password').value = genPassword();
+    lastDone = null;
+    $('doneCard').classList.add('hidden');
+    $('createCard').classList.remove('hidden');
+    clearMsg();
+    $('shopName').focus();
+  });
+
+  /* ================= start ================= */
+  applyLang(lang);
+  showLogin();
+  ensureSdk();
+})();
+</script>
+</body>
+</html>
